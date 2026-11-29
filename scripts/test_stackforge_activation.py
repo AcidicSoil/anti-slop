@@ -97,6 +97,11 @@ class StackforgeActivationTest(unittest.TestCase):
         )
         self.assertNotIn("effect", self.setups["typescript"].get("recommendation", {}).get("dependencies", []))
 
+    def test_independent_companions_do_not_pin_oxlint(self):
+        for name in ("landmines", "shadcn", "stylex"):
+            with self.subTest(setup=name):
+                self.assertIs(self.setups[name]["package_json"]["devDependencies"]["oxlint"], True)
+
     def test_effect_setup_uses_existing_plugin_and_official_diagnostics_in_one_pass(self):
         setup = self.setups["effect"]
         files = setup["files"]

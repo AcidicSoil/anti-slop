@@ -16,7 +16,7 @@ class LandminesSetupTest(unittest.TestCase):
 
         self.assertEqual(
             setup["package_json"]["devDependencies"],
-            {"@interfere/landmines": "0.3.0", "oxlint": "1.90.0"},
+            {"@interfere/landmines": "0.3.0", "oxlint": True},
         )
         self.assertEqual(
             setup["files"],

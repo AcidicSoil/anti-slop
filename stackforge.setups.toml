@@ -94,7 +94,7 @@ lint = ["lint:shadcn"]
 verify = [["node-package-manager", "run", "lint:shadcn"]]
 
 [setups.shadcn.package_json.devDependencies]
-"oxlint" = "1.90.0"
+"oxlint" = true
 "@shadcn/lint" = "file:tools/oxlint/shadcn-lint"
 
 [setups.shadcn.files]
@@ -115,7 +115,7 @@ lint = ["lint:stylex"]
 verify = [["node-package-manager", "run", "lint:stylex"]]
 
 [setups.stylex.package_json.devDependencies]
-"oxlint" = "1.90.0"
+"oxlint" = true
 "@stylexjs/eslint-plugin" = "0.19.1"
 "eslint-plugin-stylex-design-system" = "file:tools/eslint/stylex-design-system"
 
@@ -223,7 +223,7 @@ lint = ["lint:landmines"]
 verify = [["node-package-manager", "run", "lint:landmines"]]
 
 [setups.landmines.package_json.devDependencies]
-"oxlint" = "1.90.0"
+"oxlint" = true
 "@interfere/landmines" = "0.3.0"
 
 [setups.landmines.files]
