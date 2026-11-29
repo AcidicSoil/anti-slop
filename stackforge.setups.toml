@@ -230,3 +230,43 @@ verify = [["node-package-manager", "run", "lint:landmines"]]
 ".mise/tasks/lint/landmines.toml" = "integrations/mise-tasks/landmines/lint.toml"
 "oxlint.landmines.config.json" = "integrations/landmines/oxlint.config.json"
 "tools/oxlint/landmines-recommended.json" = "integrations/landmines/recommended.json"
+
+[setups.preferred-lint]
+description = "Single Cloudflare and Landmines Oxlint pass; includes application import boundaries."
+
+[setups.preferred-lint.recommendation]
+files = ["package.json"]
+
+[setups.preferred-lint.package_json.devDependencies]
+"@cloudflare/oxlint-config" = "0.2.0"
+"oxlint" = "1.94.0"
+"tsrs" = "7.1.0-beta.tsrs4"
+"@interfere/landmines" = "0.3.0"
+
+[setups.preferred-lint.package_json.scripts]
+"lint:js" = "oxlint --config oxlint.config.ts ."
+
+[setups.preferred-lint.activation.scripts]
+lint = ["lint:js"]
+
+[setups.preferred-lint.activation]
+verify = [["node-package-manager", "run", "lint:js"]]
+
+[setups.preferred-lint.files]
+"oxlint.config.ts" = "integrations/oxlint.preferred.config.ts"
+"tools/oxlint/preferred-base.ts" = "integrations/oxlint.preferred-base.ts"
+"tools/oxlint/landmines-recommended.json" = "integrations/landmines/recommended.json"
+".mise/tasks/lint/preferred-lint.toml" = "integrations/mise-tasks/preferred-lint/lint.toml"
+
+[setups.preferred-lint-shadcn]
+description = "Optional enhanced shadcn plugin for the canonical preferred Oxlint configuration."
+
+[setups.preferred-lint-shadcn.recommendation]
+files = ["package.json"]
+dependencies = ["react", "tailwindcss"]
+
+[setups.preferred-lint-shadcn.package_json.devDependencies]
+"@shadcn/lint" = "file:tools/oxlint/shadcn-lint"
+
+[setups.preferred-lint-shadcn.files]
+"tools/oxlint/shadcn-lint" = "integrations/shadcn-lint/package"

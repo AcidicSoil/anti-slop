@@ -7,7 +7,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = ROOT / "stackforge.setups.toml"
 
-NODE_SETUPS = {"cloudflare", "typescript", "effect", "shadcn", "stylex", "css", "css-tailwind", "landmines"}
+NODE_SETUPS = {"cloudflare", "typescript", "effect", "shadcn", "stylex", "css", "css-tailwind", "landmines", "preferred-lint"}
 NATIVE_SETUPS = {"python", "rust", "go"}
 
 
@@ -16,10 +16,11 @@ class StackforgeActivationTest(unittest.TestCase):
         self.setups = tomllib.loads(MANIFEST.read_text())["setups"]
 
     def test_every_setup_has_verification_and_existing_assets(self):
-        self.assertEqual(set(self.setups), NODE_SETUPS | NATIVE_SETUPS | {"codehygiene"})
+        self.assertEqual(set(self.setups), NODE_SETUPS | NATIVE_SETUPS | {"codehygiene", "preferred-lint-shadcn"})
         for name, setup in self.setups.items():
             with self.subTest(name=name):
-                self.assertTrue(setup["activation"]["verify"])
+                if name != "preferred-lint-shadcn":
+                    self.assertTrue(setup["activation"]["verify"])
                 self.assertTrue(setup["files"])
                 for source in setup["files"].values():
                     self.assertTrue((ROOT / source).exists(), (name, source))
@@ -37,6 +38,8 @@ class StackforgeActivationTest(unittest.TestCase):
 
     def test_every_setup_registers_an_executable_mise_task(self):
         for name, setup in self.setups.items():
+            if name == "preferred-lint-shadcn":
+                continue  # verified by the canonical lint pass
             with self.subTest(setup=name):
                 advisory = name == "codehygiene"
                 task_name = f"review:{name}" if advisory else f"lint:{name}"
@@ -53,7 +56,7 @@ class StackforgeActivationTest(unittest.TestCase):
                 invocation = task[task_name]["run"]
                 if name in NODE_SETUPS:
                     (child,) = setup["activation"]["scripts"]["lint"]
-                    self.assertEqual(invocation, f"npm run {child}")
+                    self.assertEqual(invocation, f"{'pnpm' if name.startswith('preferred-lint') else 'npm'} run {child}")
                 elif advisory:
                     self.assertEqual(
                         invocation,
@@ -61,6 +64,14 @@ class StackforgeActivationTest(unittest.TestCase):
                     )
                 else:
                     self.assertEqual(invocation, " ".join(setup["activation"]["verify"][0][:2]))
+
+    def test_preferred_shadcn_is_a_disjoint_optional_extension(self):
+        base = self.setups["preferred-lint"]
+        addon = self.setups["preferred-lint-shadcn"]
+        self.assertFalse(set(base["files"]) & set(addon["files"]))
+        self.assertFalse(set(base["package_json"]["devDependencies"]) & set(addon["package_json"]["devDependencies"]))
+        self.assertNotIn("scripts", addon["package_json"])
+        self.assertNotIn("activation", addon)
 
     def test_cloudflare_setup_uses_published_preset_without_vendoring(self):
         setup = self.setups["cloudflare"]
