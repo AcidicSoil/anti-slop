@@ -1,6 +1,6 @@
 # Update a vendored installation
 
-Use this procedure for an existing anti-slop installation. Local edits are owned policy, not drift to erase. An update is a reviewed merge, not a directory replacement.
+Use this procedure for an existing anti-slop installation. Local edits are owned policy, not drift to erase. The producer retired twelve duplicate rules after upstream parity verification; follow the [replacement map](https://github.com/AcidicSoil/anti-slop/blob/main/docs/upstream-quality.md), migrate active rule keys and remove unmodified retired copies. Preserve consumer-specific deviations until reviewed. An update is a reviewed merge, not a directory replacement.
 
 ## 1. Establish scope and protect local work
 

@@ -1,11 +1,13 @@
 import { RuleTester } from "oxlint/plugins-dev";
 
-import { noReflectGetRule } from "./no-reflect-get.ts";
+import { upstreamRule } from "./upstream-rule.mjs";
+
+const noReflectGetRule = upstreamRule("no-reflect-get");
 
 const tester = new RuleTester({ languageOptions: { parserOptions: { lang: "ts" } } });
 const error = { messageId: "reflectGet" };
 
-tester.run("anti-slop/no-reflect-get", noReflectGetRule, {
+tester.run("quality/no-reflect-get", noReflectGetRule, {
   valid: [
     "const value = owner.property;",
     "const value = owner[key];",

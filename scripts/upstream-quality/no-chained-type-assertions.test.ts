@@ -1,11 +1,13 @@
 import { RuleTester } from "oxlint/plugins-dev";
 
-import { noChainedTypeAssertionsRule } from "./no-chained-type-assertions.ts";
+import { upstreamRule } from "./upstream-rule.mjs";
+
+const noChainedTypeAssertionsRule = upstreamRule("no-chained-type-assertions");
 
 const tester = new RuleTester({ languageOptions: { parserOptions: { lang: "ts" } } });
 const error = { messageId: "chained" };
 
-tester.run("anti-slop/no-chained-type-assertions", noChainedTypeAssertionsRule, {
+tester.run("quality/no-chained-type-assertions", noChainedTypeAssertionsRule, {
   valid: [
     "const value = input as User;",
     "const value = (input as User);",

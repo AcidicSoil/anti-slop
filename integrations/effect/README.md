@@ -6,8 +6,8 @@ For TypeScript repositories that **directly depend on Effect**, `anti-slop/effec
 
 Choose **one** JavaScript/TypeScript setup:
 
-- `anti-slop/typescript`: generic anti-slop only.
-- `anti-slop/effect`: all generic rules **plus** the custom Effect rules **plus** official type-aware Effect diagnostics, using one command.
+- `anti-slop/typescript`: unique local anti-slop checks only.
+- `anti-slop/effect`: remaining unique generic rules **plus** the custom Effect rules **plus** official type-aware Effect diagnostics, using one command.
 
 ```sh
 stackforge setup sync anti-slop
@@ -23,6 +23,8 @@ The Effect setup installs the same canonical `src/` plugin tree and generic rule
 The official wrapper runs the Effect-aware Oxlint binaries **without rewriting** `node_modules` or enabling a second lint pass. It relies on the target project's own `tsconfig.json` and typed Effect imports. Do not run duplicate Effect LSP diagnostics in the editor when using Oxlint for that purpose.
 
 ### Compatibility
+
+The twelve inherited quality rules are now owned by Cloudflare’s published preset. The existing Effect toolchain pins Oxlint 1.90, while Cloudflare 0.2 requires 1.94 and tsrs. Do not force incompatible versions; the specialized Effect setup does not claim full preferred-lint coverage. Review the upstream compatibility matrix before unifying those toolchains.
 
 The setup currently pins `@effect/tsgo@0.67.4` to match the current anti-slop baseline: TypeScript `7.0.2`, Oxlint `1.90.0`, `@oxlint/plugins` `1.90.0`, and `oxlint-tsgolint` `7.0.2005`. The [upstream compatibility matrix](https://github.com/Effect-TS/tsgo/blob/main/README.md#supported-package-versions) controls future upgrades. Review dependency conflicts before applying to a repository using another TypeScript/Oxlint version; do not silently downgrade its existing toolchain.
 

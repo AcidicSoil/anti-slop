@@ -16,8 +16,7 @@ Anti-slop is first and foremost the ruleset I use with my work, projects, and te
 For general TypeScript and JavaScript projects, use the published
 [`@cloudflare/oxlint-config`](https://github.com/cloudflare/oxlint-config). Its
 [official migration skill](https://github.com/cloudflare/oxlint-config/blob/main/skills/migrate-oxlint-config/SKILL.md)
-handles existing lint configurations. The preset provides native and type-aware
-Oxlint checks, rather than shipping the individual custom anti-slop rules.
+handles existing lint configurations. The preferred-lint setup combines Cloudflare’s published native, type-aware and inherited quality rules with Landmines in one Oxlint invocation.
 Review the actual diagnostics before replacing an existing bespoke policy.
 
 **Consolidation policy:** Prefer one maintained tool per capability. When a
@@ -30,14 +29,11 @@ are project-owned and must be migrated deliberately.
 This fork's `typescript` setup and `install-anti-slop` skill are **opt-in** for
 specific vendored anti-slop rules the Cloudflare preset does not enforce.
 Choose **one baseline**, not two aggregate lint passes. The specialized Effect,
-StyleX, Python, Rust, Go, Landmines, and CodeHygiene integrations
-remain independent choices.
+StyleX, Python, Rust, Go, and CodeHygiene integrations remain independent choices. Landmines is included in preferred-lint.
 
-Cloudflare's current standalone setup requires Node.js 22.18+ (or 24+),
+The preferred-lint setup requires Node.js 22.18+ (or 24+),
 Oxlint 1.94+, and the `tsrs` type-aware backend. Keep an existing compiler/type
-check and migrate dependency versions deliberately. The Stackforge
-`cloudflare` setup below stages the published preset separately from our legacy
-Oxlint plugin setup.
+check and migrate dependency versions deliberately. Use `preferred-lint` for the published baseline; the standalone Cloudflare and Landmines setup IDs are retired.
 
 ## Supported languages
 
@@ -79,7 +75,7 @@ CSS uses the published Systomic Stylelint preset with native recommended correct
 
 [Landmines](https://github.com/interfere-inc/landmines) adds checks for test doubles, fixed sleeps, retries, polling without signals, unhandled MSW requests, test placement and naming, and package exports. Anti-slop uses its published Oxlint plugin rather than duplicating the implementation.
 
-Nineteen compatible Landmines 0.3.0 rules are enabled for this repository. Consumers can opt in with the [Landmines integration guide](integrations/landmines/README.md) or the `anti-slop/landmines` Stackforge setup, which stages the preset and adds the upstream package as a separate dependency. Comment, return-type, cold-start and cold-import policies remain optional; see the integration guide for compatibility details. The existing `no-module-mocking` rule remains available for consumers without Landmines.
+Nineteen compatible Landmines 0.3.0 rules are included in `preferred-lint`. See the [integration guide](integrations/landmines/README.md) for existing-project configuration. The specialized local module-mocking rule remains available for installations without Landmines.
 
 ## CodeHygiene companion
 
@@ -128,14 +124,12 @@ stackforge setup apply anti-slop/<setup> --target /path/to/project
 | Setup | Mise task | Provided coverage |
 | --- | --- | --- |
 | `preferred-lint` | `mise run lint:preferred-lint` | Default combined Cloudflare + Landmines; loads reviewed Systomic and Outtrue configs when installed. |
-| `cloudflare` | `mise run lint:cloudflare` | Minimal general TS/JS preset from npm; pins compatible Oxlint and `tsrs`. Choose instead of `typescript`. |
 | `typescript` | `mise run lint:typescript` | Opt-in vendored anti-slop TypeScript/JavaScript rules for requirements not covered by Cloudflare. |
 | `effect` | `mise run lint:effect` | For Effect projects **instead of** `typescript`: generic anti-slop, five custom Effect architecture rules, and official type-aware `@effect/tsgo` diagnostics in one pass. |
 | `stylex` | `mise run lint:stylex` | All four official StyleX and five design-system rules; configure project-specific tokens and imports. |
 | `python` | `mise run lint:python` | Full Pylint anti-slop rule set alongside existing Python tooling. |
 | `rust` | `mise run lint:rust` | Full Clippy/rustc anti-slop policy, loaded from the installed profiles. |
 | `go` | `mise run lint:go` | Full Go analyzer multichecker over project packages. |
-| `landmines` | `mise run lint:landmines` | All 19 selected Landmines correctness, testing and structure rules. |
 | `codehygiene` | `mise run review:codehygiene path/to/file` | Full pinned CodeHygiene advisory review of selected files. |
 
 Every setup installs its Mise task under `.mise/tasks/lint/` or
@@ -145,11 +139,7 @@ scripts also join the existing aggregate `lint` command using the target's
 detected package manager. CodeHygiene is deliberately an advisory review task,
 not an unconditional lint gate.
 
-Cloudflare's setup is a separate choice. Do not apply it alongside the
-vendored TypeScript or Effect setup solely for duplicate general linting. Its
-versioned dependencies may conflict with an existing Oxlint installation;
-review a dry run rather than forcing replacements. The preset does not
-supersede the project's existing TypeScript typecheck.
+The preferred-lint setup owns general linting. Merge any unique custom checks into the existing pass only with a compatible toolchain. The pinned Effect setup uses a different type-aware backend; it does not include the twelve upstream quality rules. Do not force incompatible versions or start a competing default lint pass. Keep the project’s TypeScript typecheck.
 
 The owning project's CI must invoke its aggregate `lint` task or the relevant
 native `mise`/shell checks. Stackforge does not overwrite existing workflows or
@@ -158,7 +148,7 @@ incompatible configuration gets a reviewable conflict. Existing installations of
 must be updated with `stackforge setup update anti-slop/<setup>`; source sync
 alone does not change target projects.
 
-Retired setup IDs: `shadcn`, `preferred-lint-shadcn`, `css-tailwind` and `css`.
+Retired setup IDs: `cloudflare`, `landmines`, `shadcn`, `preferred-lint-shadcn`, `css-tailwind` and `css`. Use `preferred-lint` for the consolidated Cloudflare and Landmines baseline.
 Use the preferred web pack for design-system lint and its `stackforge/systomic` setup for native CSS lint. Old project records and copies are not automatically
 removed by source sync; migrate local commands and dependencies before
 retiring the old records. Do not reinstall the old vendor package.
@@ -211,23 +201,11 @@ export default defineConfig({
     "oxc/no-accumulating-spread": "error",
     "typescript/no-confusing-non-null-assertion": "error",
     "typescript/no-empty-object-type": "error",
-    "anti-slop/no-array-filter-map": "error",
-    "anti-slop/no-reduce-accumulator-copy": "error",
-    "anti-slop/no-chained-type-assertions": "error",
-    "anti-slop/no-conditional-empty-object-spread": "error",
-    "anti-slop/no-known-value-widening": "error",
     "anti-slop/no-module-mocking": "error",
     "anti-slop/no-lint-suppression-directives": "error",
-    "anti-slop/no-object-parameters": "error",
-    "anti-slop/no-reflect-apply": "error",
-    "anti-slop/no-reflect-get": "error",
     "anti-slop/no-runtime-typeof": "error",
     "anti-slop/no-shape-in-symbol-names": "error",
     "anti-slop/no-unknown-parameters": "error",
-    "anti-slop/no-unknown-returns": "error",
-    "anti-slop/no-unknown-type-aliases": "error",
-    "anti-slop/no-unsafe-dictionary-type": "error",
-    "anti-slop/no-widen-then-assert": "error",
     "anti-slop/require-readable-spacing": "error",
     "anti-slop/require-safety-comment-for-type-assertion": "error"
   }
@@ -280,23 +258,13 @@ export default defineConfig({
 
 ### Generic rules
 
-- `no-array-filter-map` — rejects adjacent eager array filter/map passes while allowing lazy iterator pipelines.
-- `no-reduce-accumulator-copy` — rejects non-spread accumulator copies inside reducers; complements native `oxc/no-accumulating-spread`.
-- `no-chained-type-assertions` — rejects nested `as` and angle-bracket assertions that fabricate evidence; chains made only of `as const` remain valid.
-- `no-conditional-empty-object-spread` — reports object spreads that use a conditional `{}` branch to omit fields. It intentionally has no autofix because omission is not equivalent to assigning `undefined`.
-- `no-known-value-widening` — rejects known expressions flowing into explicit `unknown`, `object`, anonymous-object, or open-dictionary targets, including known arguments passed to local `unknown` type predicates. Empty dictionary accumulators and finite-key `Record` targets remain valid.
+Twelve former local rules are owned by Cloudflare’s published `quality` plugin. See [migration evidence](docs/upstream-quality.md) for the replacement map and parity tests. Only the remaining seven rules are locally implemented.
+
 - `no-module-mocking` — rejects Vitest and Jest `mock`, `doMock`, and `unstable_mockModule` calls in favor of real dependency seams.
 - `no-lint-suppression-directives` — rejects `eslint-disable*`, `oxlint-disable*`, `@ts-ignore`, `@ts-nocheck`, and `@ts-expect-error` comments. The required `check-suppressions.mjs` preflight uses Oxc parser to catch file-wide disables that silence Oxlint itself. Protect lint configs through repository review and CI policy; a lint rule alone cannot prevent config edits.
-- `no-object-parameters` — rejects `object`, unions containing it, and scoped or transparent generic aliases that resolve to it on function inputs.
-- `no-reflect-apply` — rejects global `Reflect.apply` in favor of typed function calls.
-- `no-reflect-get` — rejects global `Reflect.get` in favor of typed property access or boundary parsing.
 - `no-runtime-typeof` — requires boundary parsing instead of ad hoc `typeof` narrowing. Existence probes against the string `"undefined"` are allowed, and type predicates can be enabled explicitly.
 - `no-shape-in-symbol-names` — rejects the case-insensitive substring `shape` in locally owned symbol names while allowing static member names such as Zod's `schema.shape` that cannot be renamed locally.
 - `no-unknown-parameters` — rejects `unknown` and unions containing it on function inputs except the explicit `cause` convention and the exact subject of a type predicate.
-- `no-unknown-returns` — rejects explicit function contracts that resolve to `unknown`, `Promise<unknown>`, or `PromiseLike<unknown>`, including scoped and transparent generic aliases.
-- `no-unknown-type-aliases` — rejects scoped and transparent generic aliases whose resolved type is `unknown`.
-- `no-unsafe-dictionary-type` — rejects dictionary value contracts based on `unknown`, `any`, `object`, `{}`, and semantic equivalents. Generic constraints such as `T extends Record<string, unknown>` are allowed.
-- `no-widen-then-assert` — rejects immutable local flows that widen known evidence to `unknown`, `any`, `object`, or a broad record and later assert it back to a narrower type.
 - `require-readable-spacing` — autofixes missing blank lines between top-level declarations, around multiline bindings, before control flow/returns, and after blocks; preserves compact groups of single-line bindings, imports, and overload signatures.
 - `require-safety-comment-for-type-assertion` — requires each non-const assertion to have a nearby, non-empty invariant justification. Marker prefixes are configurable and default to `SAFETY`.
 
@@ -316,113 +284,10 @@ The rules use Oxlint's ESTree and lexical-scope APIs rather than a TypeScript ty
 
 Each snippet below is rejected by the named rule.
 
-### `no-array-filter-map`
-
-```ts
-const users: User[] = loadUsers();
-const emails = users.filter(user => user.active).map(user => user.email);
-const found = users.map(lookup).filter(value => value !== undefined);
-```
-
-Prefer lazy iterator helpers where the target runtime supports them:
-
-```ts
-const emails = users.values()
-  .filter(user => user.active)
-  .map(user => user.email)
-  .toArray();
-```
-
-A single `flatMap(user => user.active ? [user.email] : [])` or a reducer that pushes into a fresh local array is also allowed. Iterator helpers avoid intermediate arrays and per-item wrapper arrays, but are not guaranteed to be faster. Check runtime support; TypeScript library declarations do not polyfill them.
-
-This AST/scope rule recognizes array literals, direct array/tuple annotations, immutable local aliases, and supported array-preserving method chains. Unknown receivers (including imported factory results and unannotated parameters), type aliases, and property-based array types are not inferred. Iterator pipelines are not flagged. Both `filter().map()` and `map().filter()` are covered, regardless of predicate. There is no autofix: callback ordering, indexes, `thisArg`, sparse arrays, and truthiness filtering must be reviewed before changing APIs.
-
-### `no-reduce-accumulator-copy`
-
-```ts
-items.reduce((acc, item) => Object.assign({}, acc, { [item.id]: item }), {});
-items.reduce((acc, item) => acc.concat([item]), []);
-items.reduce((acc, item) => {
-  const next = acc.slice();
-  next.push(item);
-  return next;
-}, []);
-```
-
-Instead, mutate a fresh, locally owned accumulator and return it:
-
-```ts
-items.reduce((acc, item) => {
-  acc.push(item);
-  return acc;
-}, []);
-```
-
-`Object.assign(acc, item)` is also allowed. Copying individual input items is not copying accumulated state.
-
-The rule covers inline `reduce`/`reduceRight` callbacks, including index parameters, and immutable local accumulator aliases. It detects global `Object.assign` with an object-literal target and the accumulator as a source, global `Array.from(acc)`, and array accumulator calls to `concat`, `slice`, `toSpliced`, `toSorted`, `toReversed`, and `with`. Array copy methods require local array evidence for the initial value so string concatenation and unknown custom collections are not flagged. Like the native rule, reducer method names are syntactic evidence, not proof of the receiver's runtime type. Named callbacks, nested functions, indirect copy helpers, nested accumulator properties, and reassigned aliases are outside its scope. Copying a bounded accumulator is not necessarily quadratic, but these patterns are rejected because growing accumulators can be.
-
-Enable native `oxc/no-accumulating-spread` alongside it for array/object spreads in reducers and supported loops. Neither rule proves that every possible quadratic reduction is absent. No automatic mutation rewrite is provided because accumulator ownership cannot be established syntactically.
-
-### `no-chained-type-assertions`
-
-```ts
-const user = input as object as User;
-```
-
-### `no-conditional-empty-object-spread`
-
-```ts
-const options = {
-  ...(timeout !== undefined ? { timeout } : {}),
-};
-```
-
-### `no-known-value-widening`
-
-```ts
-const handlers: Record<string, Handler> = {
-  start: startHandler,
-};
-```
-
-This discards the known `start` key. Preserve inference or use `satisfies Record<string, Handler>` instead.
-
-Known values must not be widened back to `unknown` through a local type predicate:
-
-```ts
-function isUser(value: unknown): value is User {
-  return UserSchema.safeParse(value).success;
-}
-
-declare const user: User;
-isUser(user);
-```
-
-Call the predicate at the unparsed boundary, while the argument is still `unknown`.
-
 ### `no-module-mocking`
 
 ```ts
 vi.mock("./user-store");
-```
-
-### `no-object-parameters`
-
-```ts
-function save(value: object) {}
-```
-
-### `no-reflect-apply`
-
-```ts
-const value = Reflect.apply(operation, owner, args);
-```
-
-### `no-reflect-get`
-
-```ts
-const value = Reflect.get(owner, key);
 ```
 
 ### `no-runtime-typeof`
@@ -531,35 +396,6 @@ function handle(input: unknown) {}
 
 A type predicate may accept `unknown` for the parameter it narrows; other `unknown`
 parameters on the same function remain rejected.
-
-### `no-unknown-returns`
-
-```ts
-function loadUser(): unknown {
-  return input;
-}
-```
-
-### `no-unknown-type-aliases`
-
-```ts
-type ExternalValue = unknown;
-```
-
-### `no-unsafe-dictionary-type`
-
-```ts
-type Metadata = Record<string, unknown>;
-type OtherMetadata = { [key: string]: object };
-```
-
-### `no-widen-then-assert`
-
-```ts
-const loaded: User = loadUser();
-const stored: unknown = loaded;
-const user = stored as User;
-```
 
 ### `require-readable-spacing`
 

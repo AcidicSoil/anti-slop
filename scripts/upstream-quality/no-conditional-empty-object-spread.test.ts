@@ -1,6 +1,8 @@
 import { RuleTester } from "oxlint/plugins-dev";
 
-import { noConditionalEmptyObjectSpreadRule } from "./no-conditional-empty-object-spread.ts";
+import { upstreamRule } from "./upstream-rule.mjs";
+
+const noConditionalEmptyObjectSpreadRule = upstreamRule("no-conditional-empty-object-spread");
 
 const tester = new RuleTester({ languageOptions: { parserOptions: { lang: "ts" } } });
 const error = { messageId: "avoid" };
@@ -10,7 +12,7 @@ if (noConditionalEmptyObjectSpreadRule.meta?.fixable !== undefined) {
 }
 
 tester.run(
-  "anti-slop/no-conditional-empty-object-spread",
+  "quality/no-conditional-empty-object-spread",
   noConditionalEmptyObjectSpreadRule,
   {
     valid: [

@@ -1,11 +1,13 @@
 import { RuleTester } from "oxlint/plugins-dev";
 
-import { noReduceAccumulatorCopyRule } from "./no-reduce-accumulator-copy.ts";
+import { upstreamRule } from "./upstream-rule.mjs";
+
+const noReduceAccumulatorCopyRule = upstreamRule("no-reduce-accumulator-copy");
 
 const tester = new RuleTester({ languageOptions: { parserOptions: { lang: "ts" } } });
 const error = { messageId: "accumulatorCopy" };
 
-tester.run("anti-slop/no-reduce-accumulator-copy", noReduceAccumulatorCopyRule, {
+tester.run("quality/no-reduce-accumulator-copy", noReduceAccumulatorCopyRule, {
   valid: [
     "items.reduce((acc, item) => { acc.push(item); return acc; }, []);",
     "items.reduce((acc, item) => Object.assign(acc, item), {});",

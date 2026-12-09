@@ -8,7 +8,9 @@ description: Install, configure, update, or upgrade vendored anti-slop Oxlint pl
 Anti-slop is vendored code: the target repository owns its rules, diagnostics, tests, and configuration. Preserve those choices when bringing in upstream changes. Never retire fork-authored or consumer-authored rules, fixtures, setup assets, or analyzers just because another preset advertises overlapping coverage. First establish per-rule behavioral equivalence using rejecting and accepted fixtures, verify actual replacement activation and severity in the consuming lint/CI commands, and record the supporting versions, coverage, and migration decision. When coverage is incomplete or unverified, keep the authored implementation; integrate complementary rules without duplicating lint passes.
 
 > [!IMPORTANT]
-> **Prefer [`@cloudflare/oxlint-config`](https://github.com/cloudflare/oxlint-config) for general JS/TS linting.** For a new project, use the publisher's README; for an existing project, follow its [migration skill](https://github.com/cloudflare/oxlint-config/blob/main/skills/migrate-oxlint-config/SKILL.md). The `anti-slop/cloudflare` Stackforge setup is an alternative to `anti-slop/typescript`. This installer is for requirements the published preset does not enforce or for explicitly requested vendored rules. Do not stack both default lint suites without reviewing overlap and versions.
+> **Prefer [`@cloudflare/oxlint-config`](https://github.com/cloudflare/oxlint-config) for general JS/TS linting.** For a new project, use the publisher's README; for an existing project, follow its [migration skill](https://github.com/cloudflare/oxlint-config/blob/main/skills/migrate-oxlint-config/SKILL.md). The `anti-slop/preferred-lint` setup combines Cloudflare and Landmines. The former standalone setup IDs are retired. Use the specialized `anti-slop/typescript` setup only for the unique checks. This installer is for requirements the published preset does not enforce or for explicitly requested vendored rules. Do not stack both default lint suites without reviewing overlap and versions.
+
+The 12 superseded local rule implementations are removed. Migrate old `anti-slop/<rule>` keys to the published `quality/<rule>` owners; see the [replacement map](https://github.com/AcidicSoil/anti-slop/blob/main/docs/upstream-quality.md). Preserve consumer-specific changes and verify real diagnostics before removing old files. Do not copy the retired implementations back.
 
 ## Choose the path
 
@@ -77,31 +79,15 @@ Complete when the operation and target path are established and pre-existing wor
      "oxc/no-accumulating-spread": "error",
      "typescript/no-confusing-non-null-assertion": "error",
      "typescript/no-empty-object-type": "error",
-     "anti-slop/no-array-filter-map": "error",
-     "anti-slop/no-reduce-accumulator-copy": "error",
-     "anti-slop/no-chained-type-assertions": "error",
-     "anti-slop/no-conditional-empty-object-spread": "error",
-     "anti-slop/no-known-value-widening": "error",
      "anti-slop/no-module-mocking": "error",
      "anti-slop/no-lint-suppression-directives": "error",
-     "anti-slop/no-object-parameters": "error",
-     "anti-slop/no-reflect-apply": "error",
-     "anti-slop/no-reflect-get": "error",
      "anti-slop/no-runtime-typeof": "error",
      "anti-slop/no-shape-in-symbol-names": "error",
      "anti-slop/no-unknown-parameters": "error",
-     "anti-slop/no-unknown-returns": "error",
-     "anti-slop/no-unknown-type-aliases": "error",
-     "anti-slop/no-unsafe-dictionary-type": "error",
-     "anti-slop/no-widen-then-assert": "error",
      "anti-slop/require-readable-spacing": "error",
      "anti-slop/require-safety-comment-for-type-assertion": "error"
    }
    ```
-
-   For `no-array-filter-map`, prefer lazy `.values().filter(...).map(...).toArray()` pipelines only when the target runtime supports iterator helpers; otherwise use an appropriate single `flatMap` or locally mutating reducer. Review callback order, indexes, sparse arrays, `thisArg`, and filtering semantics rather than mechanically rewriting chains. Unknown receiver types are deliberately not inferred by this AST/scope rule.
-
-   Pair `no-reduce-accumulator-copy` with native `oxc/no-accumulating-spread`: the custom rule catches supported non-spread copies such as `Object.assign({}, acc, item)`, `Array.from(acc)`, and array accumulator `concat`/`slice` calls. Mutating a fresh local accumulator is allowed; copying individual input items is also allowed. Named callbacks, indirect helpers, and nested accumulator properties are not fully analyzed, so do not claim all quadratic reducers are ruled out.
 
    If the repository uses TypeScript 7.0 or newer and already has Oxlint type-aware linting with a compatible `oxlint-tsgolint`, also enable `typescript/no-generated-empty-object-type` at `"error"`. Do not silently force the anti-slop repository's TypeScript 7 type-aware backend onto projects using an older or different TypeScript toolchain; keep the target project's Oxlint/type-aware versions compatible and set `options.typeAware: true`.
 

@@ -1,11 +1,13 @@
 import { RuleTester } from "oxlint/plugins-dev";
 
-import { noUnknownReturnsRule } from "./no-unknown-returns.ts";
+import { upstreamRule } from "./upstream-rule.mjs";
+
+const noUnknownReturnsRule = upstreamRule("no-unknown-returns");
 
 const tester = new RuleTester({ languageOptions: { parserOptions: { lang: "ts" } } });
 const error = { messageId: "unknownReturn" };
 
-tester.run("anti-slop/no-unknown-returns", noUnknownReturnsRule, {
+tester.run("quality/no-unknown-returns", noUnknownReturnsRule, {
   valid: [
     "type ImportedValue = unknown;",
     "function parse(): ImportedValue { return input; }",

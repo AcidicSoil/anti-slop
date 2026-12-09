@@ -1,12 +1,14 @@
 import { RuleTester } from "oxlint/plugins-dev";
 
-import { noUnsafeDictionaryTypeRule } from "./no-unsafe-dictionary-type.ts";
+import { upstreamRule } from "./upstream-rule.mjs";
+
+const noUnsafeDictionaryTypeRule = upstreamRule("no-unsafe-dictionary-type");
 
 const tester = new RuleTester({ languageOptions: { parserOptions: { lang: "ts" } } });
 
 const error = { messageId: "unsafeDictionary" };
 
-tester.run("anti-slop/no-unsafe-dictionary-type", noUnsafeDictionaryTypeRule, {
+tester.run("quality/no-unsafe-dictionary-type", noUnsafeDictionaryTypeRule, {
 	valid: [
 		"type Commands = Record<string, Command>;",
 		"type Metadata = Record<PropertyKey, JsonValue>;",

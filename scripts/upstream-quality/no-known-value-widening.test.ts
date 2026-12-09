@@ -1,6 +1,8 @@
 import { RuleTester } from "oxlint/plugins-dev";
 
-import { noKnownValueWideningRule } from "./no-known-value-widening.ts";
+import { upstreamRule } from "./upstream-rule.mjs";
+
+const noKnownValueWideningRule = upstreamRule("no-known-value-widening");
 
 const tester = new RuleTester({ languageOptions: { parserOptions: { lang: "ts" } } });
 
@@ -8,7 +10,7 @@ const error = { messageId: "widening" };
 
 const prelude = "type Command = () => void; const startCommand = () => {};";
 
-tester.run("anti-slop/no-known-value-widening", noKnownValueWideningRule, {
+tester.run("quality/no-known-value-widening", noKnownValueWideningRule, {
 	valid: [
 		`${prelude} const commands: Record<string, Command> = {};`,
 		`${prelude} type Index<T> = Record<string, T>; const commands: Index<Command> = {};`,

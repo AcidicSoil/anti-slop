@@ -12,7 +12,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = ROOT / "stackforge.setups.toml"
 
-NODE_SETUPS = {"cloudflare", "typescript", "effect", "stylex", "landmines", "preferred-lint"}
+NODE_SETUPS = {"typescript", "effect", "stylex", "preferred-lint"}
 NATIVE_SETUPS = {"python", "rust", "go"}
 
 
@@ -78,6 +78,26 @@ class StackforgeActivationTest(unittest.TestCase):
         self.assertNotIn("@shadcn/lint", config)
         self.assertNotIn("@shadcn/lint", json.loads((ROOT / "package.json").read_text())["devDependencies"])
 
+    def test_upstream_quality_has_single_owner(self):
+        names = {
+            "no-array-filter-map", "no-chained-type-assertions",
+            "no-conditional-empty-object-spread", "no-known-value-widening",
+            "no-object-parameters", "no-reduce-accumulator-copy",
+            "no-reflect-apply", "no-reflect-get", "no-unknown-returns",
+            "no-unknown-type-aliases", "no-unsafe-dictionary-type",
+            "no-widen-then-assert",
+        }
+        for name in names:
+            self.assertFalse((ROOT / "src/rules" / f"{name}.ts").exists(), name)
+            self.assertFalse((ROOT / "skills/install-anti-slop/assets/anti-slop/rules" / f"{name}.ts").exists(), name)
+            for path in ("src/index.ts", "integrations/oxlint.config.ts"):
+                self.assertNotIn(f'"{name}"', (ROOT / path).read_text())
+                self.assertNotIn(f'"anti-slop/{name}"', (ROOT / path).read_text())
+        for name in ("cloudflare", "landmines"):
+            self.assertNotIn(name, self.setups)
+        self.assertIn("@cloudflare/oxlint-config", self.setups["preferred-lint"]["package_json"]["devDependencies"])
+        self.assertIn("@interfere/landmines", self.setups["preferred-lint"]["package_json"]["devDependencies"])
+
     def test_preferred_native_design_plugins_and_correctness(self):
         fixture = os.environ.get("SYSTOMIC_TEST_PROJECT")
         if not fixture:
@@ -96,7 +116,7 @@ class StackforgeActivationTest(unittest.TestCase):
                 "devDependencies": {"systomic": "0.4.0", "outtrue": "0.7.0", "@shadcn/lint": "legacy"},
             }))
             (project / "src/component.tsx").write_text(
-                'export function Component() { debugger; return <button className="p-[13px] focus:ring-2">Save</button>; }')
+                'export function Component() { debugger; Reflect.get({}, "name"); return <button className="p-[13px] focus:ring-2">Save</button>; }')
             command = [str(project / "node_modules/.bin/oxlint"), "--config",
                        "oxlint.config.ts", "-f", "json", "src"]
             missing = subprocess.run(command, cwd=project, capture_output=True, text=True, check=False, timeout=30)
@@ -117,24 +137,25 @@ class StackforgeActivationTest(unittest.TestCase):
             self.assertNotEqual(result.returncode, 0)
             codes = {row["code"] for row in json.loads(result.stdout)["diagnostics"]}
             self.assertIn("eslint(no-debugger)", codes)
+            self.assertIn("quality(no-reflect-get)", codes)
             self.assertIn("systomic(focus-visible)", codes)
             self.assertIn("systomic(no-hardcoded-values)", codes)
             self.assertIn("design-system(no-raw-values)", codes)
             self.assertFalse(any(code.startswith("shadcn(") for code in codes))
 
-    def test_cloudflare_setup_uses_published_preset_without_vendoring(self):
-        setup = self.setups["cloudflare"]
-        deps = setup["package_json"]["devDependencies"]
-        self.assertRegex(deps["@cloudflare/oxlint-config"], r"^\d+\.\d+\.\d+$")
-        self.assertIn("oxlint", deps)
-        self.assertIn("tsrs", deps)
-        self.assertNotIn("@oxlint/plugins", deps)
-        self.assertNotIn("tools/oxlint/anti-slop", setup["files"])
-        config = (ROOT / setup["files"]["oxlint.cloudflare.config.ts"]).read_text()
-        self.assertIn("extends: [cloudflare]", config)
-        self.assertIn("env: cloudflare.env", config)
-        self.assertIn("...cloudflare.ignorePatterns", config)
-        self.assertNotIn("anti-slop/", config)
+    def test_published_quality_rule_contracts(self):
+        fixture = os.environ.get("SYSTOMIC_TEST_PROJECT")
+        if not fixture:
+            self.skipTest("set SYSTOMIC_TEST_PROJECT to the published lint fixture")
+        with tempfile.TemporaryDirectory(prefix="upstream-quality-") as directory:
+            project = Path(directory)
+            (project / "node_modules").symlink_to(Path(fixture).resolve() / "node_modules")
+            tests = project / "tests"
+            shutil.copytree(ROOT / "scripts/upstream-quality", tests)
+            for test in sorted(tests.glob("*.test.ts")):
+                with self.subTest(rule=test.stem):
+                    result = subprocess.run(["node", str(test)], cwd=project, capture_output=True, text=True, timeout=30)
+                    self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
     def test_typescript_setup_enforces_suppression_preflight(self):
         setup = self.setups["typescript"]
@@ -157,10 +178,8 @@ class StackforgeActivationTest(unittest.TestCase):
         )
         self.assertNotIn("effect", self.setups["typescript"].get("recommendation", {}).get("dependencies", []))
 
-    def test_independent_companions_do_not_pin_oxlint(self):
-        for name in ("landmines", "stylex"):
-            with self.subTest(setup=name):
-                self.assertIs(self.setups[name]["package_json"]["devDependencies"]["oxlint"], True)
+    def test_stylex_does_not_pin_oxlint(self):
+        self.assertIs(self.setups["stylex"]["package_json"]["devDependencies"]["oxlint"], True)
 
     def test_effect_setup_uses_existing_plugin_and_official_diagnostics_in_one_pass(self):
         setup = self.setups["effect"]

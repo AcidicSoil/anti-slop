@@ -1,11 +1,13 @@
 import { RuleTester } from "oxlint/plugins-dev";
 
-import { noObjectParametersRule } from "./no-object-parameters.ts";
+import { upstreamRule } from "./upstream-rule.mjs";
+
+const noObjectParametersRule = upstreamRule("no-object-parameters");
 
 const tester = new RuleTester({ languageOptions: { parserOptions: { lang: "ts" } } });
 const error = { messageId: "objectParameter" };
 
-tester.run("anti-slop/no-object-parameters", noObjectParametersRule, {
+tester.run("quality/no-object-parameters", noObjectParametersRule, {
 	valid: [
 		"type Alias = object;",
 		"function f(value: Alias) {}",

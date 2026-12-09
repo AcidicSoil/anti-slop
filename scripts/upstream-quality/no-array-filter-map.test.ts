@@ -1,11 +1,13 @@
 import { RuleTester } from "oxlint/plugins-dev";
 
-import { noArrayFilterMapRule } from "./no-array-filter-map.ts";
+import { upstreamRule } from "./upstream-rule.mjs";
+
+const noArrayFilterMapRule = upstreamRule("no-array-filter-map");
 
 const tester = new RuleTester({ languageOptions: { parserOptions: { lang: "ts" } } });
 const error = { messageId: "arrayFilterMap" };
 
-tester.run("anti-slop/no-array-filter-map", noArrayFilterMapRule, {
+tester.run("quality/no-array-filter-map", noArrayFilterMapRule, {
   valid: [
     "const users = []; users.values().filter(active).map(email).toArray();",
     "const users = []; users.values().map(email).filter(Boolean).toArray();",

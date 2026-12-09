@@ -6,15 +6,13 @@ The [recommended configuration](recommended.json) enables 19 rules: 16 upstream 
 
 ## Install through Stackforge
 
-After registering the [anti-slop setup source](../../README.md#install-from-stackforge), refresh it and preview the dedicated optional setup:
+Landmines is included in `anti-slop/preferred-lint`, together with Cloudflare. The standalone Landmines setup is retired. Preview the preferred pack for the target project rather than adding a second lint command.
 
 ```sh
-stackforge setup sync anti-slop
-stackforge setup apply anti-slop/landmines --target /path/to/project --dry-run
-stackforge setup apply anti-slop/landmines --target /path/to/project
+stackforge setup update --pack preferred-typescript --target /path/to/project --dry-run
 ```
 
-Stackforge adds the pinned dependency, installs this preset at `tools/oxlint/landmines-recommended.json`, installs a root `oxlint.landmines.config.json` extending it, links `lint:landmines` into the existing `lint` task, and verifies it. The project's other Oxlint rules remain unchanged. Use the manual `extends` integration below only when intentionally consolidating lint passes, after reviewing overlaps.
+For a customized existing configuration, merge the curated preset below into the active lint pass. Remove obsolete standalone Landmines scripts and configs only after verifying equivalent enforcement.
 
 ## Add to an existing project
 

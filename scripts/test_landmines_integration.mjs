@@ -47,14 +47,14 @@ test("the bundled Landmines rules allow ordinary assertions", () => {
 });
 
 test("Landmines composes with the vendored anti-slop plugin", () => {
-  const result = lintFixture('vi.mock("client"); Reflect.get(value, "name");', (directory) => {
+  const result = lintFixture('vi.mock("client"); typeof value === "string";', (directory) => {
     const configPath = join(directory, ".oxlintrc.json");
     writeFileSync(configPath, JSON.stringify({
       extends: [join(root, "integrations/landmines/recommended.json")],
       jsPlugins: [{ name: "anti-slop", specifier: join(root, "src/index.ts") }],
       rules: {
         "anti-slop/no-module-mocking": "off",
-        "anti-slop/no-reflect-get": "error",
+        "anti-slop/no-runtime-typeof": "error",
       },
     }));
 
@@ -63,7 +63,7 @@ test("Landmines composes with the vendored anti-slop plugin", () => {
 
   assert.equal(result.status, 1, result.output);
   assert.match(result.output, /landmines\(no-test-doubles\)/);
-  assert.match(result.output, /anti-slop\(no-reflect-get\)/);
+  assert.match(result.output, /anti-slop\(no-runtime-typeof\)/);
 });
 
 test("the bundled Landmines rules reject skipped assertions", () => {
