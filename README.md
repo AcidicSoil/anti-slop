@@ -44,7 +44,7 @@ Oxlint plugin setup.
 | Language | Implementation | Skill |
 | --- | --- | --- |
 | TypeScript / JavaScript | Cloudflare preset by default; vendored Oxlint plugin for additional rules | [Cloudflare migration skill](https://github.com/cloudflare/oxlint-config/blob/main/skills/migrate-oxlint-config/SKILL.md) / `install-anti-slop` (opt-in) |
-| CSS | Published Systomic + native Stylelint | Stackforge `stylelint` setup |
+| CSS | Published Systomic + native Stylelint | Stackforge `systomic` setup |
 | StyleX | Official StyleX rules and the standalone design-system plugin | `install-anti-slop-stylex` |
 | Python | Pylint / Astroid checker | `install-anti-slop-python` |
 | Rust | Clippy and rustc lint profiles | `install-anti-slop-rust` |
@@ -73,7 +73,7 @@ CSS checks. `tailwind-to-stylex` is only for explicit styling migration.
 
 StyleX uses [four official rules and five standalone design-system rules](languages/stylex/README.md). Oxlint handles JS/TS; Vue and Svelte templates use ESLint with their framework parsers. The setup stages the package without changing existing lint configuration.
 
-CSS uses the published Systomic Stylelint preset with native recommended correctness rules via `stackforge/stylelint`. The retired custom CSS analyzer no longer enforces stylesheet size, directory ownership or cross-feature imports; use reviewed source-size, dependency boundaries and architecture checks where needed.
+CSS uses the published Systomic Stylelint preset with native recommended correctness rules via `stackforge/systomic`. The retired custom CSS analyzer no longer enforces stylesheet size, directory ownership or cross-feature imports; use reviewed source-size, dependency boundaries and architecture checks where needed.
 
 ## Landmines companion rules
 
@@ -159,7 +159,7 @@ must be updated with `stackforge setup update anti-slop/<setup>`; source sync
 alone does not change target projects.
 
 Retired setup IDs: `shadcn`, `preferred-lint-shadcn`, `css-tailwind` and `css`.
-Use the preferred web pack for design-system lint and its `stackforge/stylelint` setup for native CSS lint. Old project records and copies are not automatically
+Use the preferred web pack for design-system lint and its `stackforge/systomic` setup for native CSS lint. Old project records and copies are not automatically
 removed by source sync; migrate local commands and dependencies before
 retiring the old records. Do not reinstall the old vendor package.
 

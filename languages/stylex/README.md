@@ -41,7 +41,7 @@ rules. Do not run duplicate StyleX lint passes against the same files.
 
 - `anti-slop/stylex` owns StyleX lint configuration and installation.
 - Systomic and Outtrue own reviewed web design-system lint in the preferred Stackforge pack.
-- `stackforge/stylelint` owns authored CSS via the published Systomic and native Stylelint presets; review syntax support for SCSS.
+- `stackforge/systomic` owns authored CSS via the published Systomic and native Stylelint presets; review syntax support for SCSS.
 - The StyleX compiler remains responsible for generating CSS.
 - Preserve reviewed inline-style and token constraints in mixed Tailwind/StyleX projects.
 - Do not migrate frameworks or styling systems as part of lint installation.
