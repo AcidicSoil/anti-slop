@@ -24,15 +24,15 @@ verify = [["node-package-manager", "run", "lint:anti-slop"]]
 "tools/oxlint/anti-slop" = "src"
 "tools/oxlint/anti-slop/LICENSE" = "LICENSE"
 
-# Select this instead of typescript for projects directly using Effect.
+# Select this instead of preferred-lint for projects directly using Effect.
 # Its single lint pass combines the shared generic rules, custom Effect
 # architecture checks, and official type-aware Effect diagnostics.
 [setups.effect]
 description = "Effect-aware TypeScript lint; unique anti-slop, custom Effect rules, and official @effect/tsgo diagnostics in one pass."
 
 [setups.effect.recommendation]
-dependencies = ["effect", "typescript"]
-note = "Effect + TypeScript"
+dependencies = ["effect"]
+note = "Effect-specific lint baseline"
 
 [setups.effect.package_json.devDependencies]
 "@effect/tsgo" = "0.67.4"
@@ -129,6 +129,7 @@ description = "Single Cloudflare and Landmines Oxlint pass; includes application
 
 [setups.preferred-lint.recommendation]
 files = ["package.json"]
+exclude_dependencies = ["effect"]
 
 [setups.preferred-lint.package_json.devDependencies]
 "@cloudflare/oxlint-config" = "0.2.0"

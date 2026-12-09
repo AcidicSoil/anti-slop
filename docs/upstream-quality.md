@@ -24,6 +24,6 @@ All twelve original RuleTester suites (accepted and rejected cases) pass against
 SYSTOMIC_TEST_PROJECT=/path/to/published-lint-fixture python3 scripts/test_stackforge_activation.py
 ```
 
-The fixture must install the preferred-lint dependencies and, for the design integration test, Systomic and Outtrue. Seven unique generic checks and five specialized Effect rules remain locally maintained. The existing Effect setup pins a separate, older type-aware toolchain; this migration does not claim it inherits the Cloudflare baseline.
+The fixture must install the preferred-lint dependencies and, for the design integration test, Systomic and Outtrue. Seven unique generic checks and five specialized Effect rules remain locally maintained. Effect projects select their own baseline instead of preferred-lint through complementary recommendation rules. They do not inherit Cloudflare’s quality rules.
 
 The producer no longer distributes standalone `cloudflare` or `landmines` setups: use `preferred-lint`. Consumer-owned copies and old setup records require explicit migration. Preserve any unique local policies and verify the active lint command before deleting assets; do not restore retired duplicate implementations.

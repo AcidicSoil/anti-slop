@@ -167,16 +167,15 @@ class StackforgeActivationTest(unittest.TestCase):
         self.assertIn("oxc-parser", setup["package_json"]["devDependencies"])
         self.assertTrue((ROOT / "src/check-suppressions.mjs").exists())
 
-    def test_effect_setup_recommendation_requires_direct_effect_dependency(self):
-        setup = self.setups["effect"]
-        self.assertEqual(
-            setup["recommendation"],
-            {
-                "dependencies": ["effect", "typescript"],
-                "note": "Effect + TypeScript",
-            },
-        )
-        self.assertNotIn("effect", self.setups["typescript"].get("recommendation", {}).get("dependencies", []))
+    def test_effect_and_standard_lint_are_mutually_exclusive(self):
+        effect = self.setups["effect"]["recommendation"]
+        standard = self.setups["preferred-lint"]["recommendation"]
+        self.assertEqual(effect["dependencies"], ["effect"])
+        self.assertEqual(standard["exclude_dependencies"], ["effect"])
+        self.assertEqual(standard["files"], ["package.json"])
+        self.assertEqual(effect.get("root_only", False), standard.get("root_only", False))
+        self.assertNotIn("@cloudflare/oxlint-config", self.setups["effect"]["package_json"]["devDependencies"])
+        self.assertNotIn("@effect/tsgo", self.setups["preferred-lint"]["package_json"]["devDependencies"])
 
     def test_stylex_does_not_pin_oxlint(self):
         self.assertIs(self.setups["stylex"]["package_json"]["devDependencies"]["oxlint"], True)
