@@ -11,7 +11,7 @@ description: Install authoritative StyleX design-system enforcement and official
 4. Merge `references/oxlint.config.example.ts` into the existing Oxlint config. Configure real `componentImports` and `tokenModules`. Enable all five custom and four official StyleX checks. Do not register the deleted `prefer-design-tokens` rule.
 5. Verify valid imported token references pass; raw colors, `var(--...)` strings, arbitrary scale values, inline styles, invalid properties, and protected component overrides fail. Test the actual consuming project, not just its configuration file.
 6. If Vue or Svelte template lint is required, configure ESLint and the framework parser for those templates. Keep Oxlint for JS/TS, and prevent overlapping rule execution.
-7. Keep shadcn lint for Tailwind and Stylelint for authored CSS. Preserve the compiler, themes, and application styling. Wire the proven lint command into CI.
+7. Use Systomic and Outtrue for applicable Tailwind UI and Stylelint for authored CSS. Preserve the compiler, themes, and application styling. Wire the proven lint command into CI.
 
 Canonical instructions: `languages/stylex/README.md`.
 Distributed package: `integrations/stylex-design-system/package/`.

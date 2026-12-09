@@ -1,20 +1,24 @@
-import { createRequire } from "node:module";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { defineConfig } from "oxlint";
 import { preferred } from "./tools/oxlint/preferred-base.ts";
 
 const manifest = JSON.parse(readFileSync(new URL("./package.json", import.meta.url), "utf8"));
-const configured = ["dependencies", "devDependencies"].some(
-  (section) => typeof manifest[section]?.["@shadcn/lint"] === "string",
-);
-const require = createRequire(import.meta.url);
-const shadcn = configured ? require("@shadcn/lint").plugin : undefined;
-
+const dependencies = { ...manifest.dependencies, ...manifest.devDependencies };
+const systomic = typeof dependencies.systomic === "string";
+const outtrue = typeof dependencies.outtrue === "string";
+async function reviewedConfig(enabled: boolean, name: string, label: string) {
+  if (!enabled) return [];
+  const config = new URL(`./oxlint.${name}.config.mjs`, import.meta.url);
+  if (!existsSync(config)) {
+    throw new Error(`${label} requires reviewed project settings in oxlint.${name}.config.mjs; see docs/stackforge-tooling.md.`);
+  }
+  return [(await import(config.href)).default];
+}
+const design = [
+  ...await reviewedConfig(systomic, "systomic", "Systomic"),
+  ...await reviewedConfig(outtrue, "outtrue", "Outtrue"),
+];
 export default defineConfig({
   ...preferred,
-  jsPlugins: [...(preferred.jsPlugins ?? []), ...(shadcn ? ["@shadcn/lint"] : [])],
-  rules: {
-    ...preferred.rules,
-    ...Object.fromEntries(Object.keys(shadcn?.rules ?? {}).map((name) => [`shadcn/${name}`, "error"])),
-  },
+  extends: [...(preferred.extends ?? []), ...design],
 });

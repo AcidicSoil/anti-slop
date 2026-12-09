@@ -40,10 +40,10 @@ rules. Do not run duplicate StyleX lint passes against the same files.
 ## Boundaries
 
 - `anti-slop/stylex` owns StyleX lint configuration and installation.
-- `anti-slop/shadcn` owns Tailwind/shadcn-specific lint.
+- Systomic and Outtrue own reviewed web design-system lint in the preferred Stackforge pack.
 - `anti-slop/css` owns authored CSS/SCSS via Stylelint.
 - The StyleX compiler remains responsible for generating CSS.
-- Never disable `shadcn/no-inline-styles` for mixed Tailwind/StyleX projects.
+- Preserve reviewed inline-style and token constraints in mixed Tailwind/StyleX projects.
 - Do not migrate frameworks or styling systems as part of lint installation.
 
 The [tests](tests/) cover the authoritative package, native rules,

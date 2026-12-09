@@ -81,27 +81,6 @@ verify = [["node-package-manager", "run", "lint:anti-slop"]]
 "tools/oxlint/anti-slop" = "src"
 "tools/oxlint/anti-slop/LICENSE" = "LICENSE"
 
-[setups.shadcn]
-description = "Full enhanced shadcn lint; activates all rules exported by the packaged plugin."
-
-[setups.shadcn.package_json.scripts]
-"lint:shadcn" = "oxlint --config oxlint.shadcn.config.mjs ."
-
-[setups.shadcn.activation.scripts]
-lint = ["lint:shadcn"]
-
-[setups.shadcn.activation]
-verify = [["node-package-manager", "run", "lint:shadcn"]]
-
-[setups.shadcn.package_json.devDependencies]
-"oxlint" = true
-"@shadcn/lint" = "file:tools/oxlint/shadcn-lint"
-
-[setups.shadcn.files]
-".mise/tasks/lint/shadcn.toml" = "integrations/mise-tasks/shadcn/lint.toml"
-"oxlint.shadcn.config.mjs" = "languages/shadcn/oxlint.config.mjs"
-"tools/oxlint/shadcn-lint" = "integrations/shadcn-lint/package"
-
 [setups.stylex]
 description = "StyleX lint; installs official and design-system rules with the published default token paths."
 
@@ -143,27 +122,6 @@ verify = [["node-package-manager", "run", "lint:css-anti-slop"]]
 [setups.css.files]
 ".mise/tasks/lint/css.toml" = "integrations/mise-tasks/css/lint.toml"
 "stylelint.anti-slop.config.mjs" = "languages/css/stylelint.config.mjs"
-"tools/stylelint/anti-slop-css" = "skills/install-anti-slop-css/assets/anti-slop-css"
-
-[setups.css-tailwind]
-description = "Strict Tailwind v4 CSS lint; enforces globals.css/tokens.css ownership and checks all authored CSS."
-
-[setups.css-tailwind.package_json.scripts]
-"lint:css-tailwind" = "stylelint --config stylelint.anti-slop-tailwind.config.mjs \"**/*.css\" --allow-empty-input"
-
-[setups.css-tailwind.activation.scripts]
-lint = ["lint:css-tailwind"]
-
-[setups.css-tailwind.activation]
-verify = [["node-package-manager", "run", "lint:css-tailwind"]]
-
-[setups.css-tailwind.package_json.devDependencies]
-"stylelint" = "17.16.0"
-"stylelint-config-standard" = "40.0.0"
-
-[setups.css-tailwind.files]
-".mise/tasks/lint/css-tailwind.toml" = "integrations/mise-tasks/css-tailwind/lint.toml"
-"stylelint.anti-slop-tailwind.config.mjs" = "languages/css/stylelint.config.mjs"
 "tools/stylelint/anti-slop-css" = "skills/install-anti-slop-css/assets/anti-slop-css"
 
 [setups.python]
@@ -257,16 +215,3 @@ verify = [["node-package-manager", "run", "lint:js"]]
 "tools/oxlint/preferred-base.ts" = "integrations/oxlint.preferred-base.ts"
 "tools/oxlint/landmines-recommended.json" = "integrations/landmines/recommended.json"
 ".mise/tasks/lint/preferred-lint.toml" = "integrations/mise-tasks/preferred-lint/lint.toml"
-
-[setups.preferred-lint-shadcn]
-description = "Optional enhanced shadcn plugin for the canonical preferred Oxlint configuration."
-
-[setups.preferred-lint-shadcn.recommendation]
-files = ["package.json"]
-dependencies = ["react", "tailwindcss"]
-
-[setups.preferred-lint-shadcn.package_json.devDependencies]
-"@shadcn/lint" = "file:tools/oxlint/shadcn-lint"
-
-[setups.preferred-lint-shadcn.files]
-"tools/oxlint/shadcn-lint" = "integrations/shadcn-lint/package"

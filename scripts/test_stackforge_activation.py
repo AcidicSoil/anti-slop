@@ -1,5 +1,10 @@
 """Check all Stackforge setup activation declarations and distributable assets."""
 
+import json
+import os
+import shutil
+import subprocess
+import tempfile
 import tomllib
 import unittest
 from pathlib import Path
@@ -7,7 +12,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = ROOT / "stackforge.setups.toml"
 
-NODE_SETUPS = {"cloudflare", "typescript", "effect", "shadcn", "stylex", "css", "css-tailwind", "landmines", "preferred-lint"}
+NODE_SETUPS = {"cloudflare", "typescript", "effect", "stylex", "css", "landmines", "preferred-lint"}
 NATIVE_SETUPS = {"python", "rust", "go"}
 
 
@@ -16,11 +21,10 @@ class StackforgeActivationTest(unittest.TestCase):
         self.setups = tomllib.loads(MANIFEST.read_text())["setups"]
 
     def test_every_setup_has_verification_and_existing_assets(self):
-        self.assertEqual(set(self.setups), NODE_SETUPS | NATIVE_SETUPS | {"codehygiene", "preferred-lint-shadcn"})
+        self.assertEqual(set(self.setups), NODE_SETUPS | NATIVE_SETUPS | {"codehygiene"})
         for name, setup in self.setups.items():
             with self.subTest(name=name):
-                if name != "preferred-lint-shadcn":
-                    self.assertTrue(setup["activation"]["verify"])
+                self.assertTrue(setup["activation"]["verify"])
                 self.assertTrue(setup["files"])
                 for source in setup["files"].values():
                     self.assertTrue((ROOT / source).exists(), (name, source))
@@ -38,8 +42,6 @@ class StackforgeActivationTest(unittest.TestCase):
 
     def test_every_setup_registers_an_executable_mise_task(self):
         for name, setup in self.setups.items():
-            if name == "preferred-lint-shadcn":
-                continue  # verified by the canonical lint pass
             with self.subTest(setup=name):
                 advisory = name == "codehygiene"
                 task_name = f"review:{name}" if advisory else f"lint:{name}"
@@ -65,13 +67,59 @@ class StackforgeActivationTest(unittest.TestCase):
                 else:
                     self.assertEqual(invocation, " ".join(setup["activation"]["verify"][0][:2]))
 
-    def test_preferred_shadcn_is_a_disjoint_optional_extension(self):
-        base = self.setups["preferred-lint"]
-        addon = self.setups["preferred-lint-shadcn"]
-        self.assertFalse(set(base["files"]) & set(addon["files"]))
-        self.assertFalse(set(base["package_json"]["devDependencies"]) & set(addon["package_json"]["devDependencies"]))
-        self.assertNotIn("scripts", addon["package_json"])
-        self.assertNotIn("activation", addon)
+    def test_superseded_setups_and_assets_are_removed(self):
+        for name in ("shadcn", "preferred-lint-shadcn", "css-tailwind"):
+            self.assertNotIn(name, self.setups)
+        for path in ("integrations/shadcn-lint", "languages/shadcn",
+                     "integrations/mise-tasks/css-tailwind"):
+            self.assertFalse((ROOT / path).exists(), path)
+        config = (ROOT / "integrations/oxlint.preferred.config.ts").read_text()
+        self.assertNotIn("@shadcn/lint", config)
+        self.assertNotIn("@shadcn/lint", json.loads((ROOT / "package.json").read_text())["devDependencies"])
+
+    def test_preferred_native_design_plugins_and_correctness(self):
+        fixture = os.environ.get("SYSTOMIC_TEST_PROJECT")
+        if not fixture:
+            self.skipTest("set SYSTOMIC_TEST_PROJECT to a project with the native lint dependencies")
+        with tempfile.TemporaryDirectory(prefix="preferred-lint-") as directory:
+            project = Path(directory)
+            (project / "node_modules").symlink_to(Path(fixture).resolve() / "node_modules")
+            (project / "tools/oxlint").mkdir(parents=True)
+            (project / "src").mkdir()
+            for target, source in self.setups["preferred-lint"]["files"].items():
+                if target.startswith(".mise/"):
+                    continue
+                shutil.copy2(ROOT / source, project / target)
+            (project / "package.json").write_text(json.dumps({
+                "name": "fixture", "private": True, "type": "module",
+                "devDependencies": {"systomic": "0.4.0", "outtrue": "0.7.0", "@shadcn/lint": "legacy"},
+            }))
+            (project / "src/component.tsx").write_text(
+                'export function Component() { debugger; return <button className="p-[13px] focus:ring-2">Save</button>; }')
+            command = [str(project / "node_modules/.bin/oxlint"), "--config",
+                       "oxlint.config.ts", "-f", "json", "src"]
+            missing = subprocess.run(command, cwd=project, capture_output=True, text=True, check=False, timeout=30)
+            self.assertNotEqual(missing.returncode, 0)
+            self.assertIn("Systomic requires reviewed project settings", missing.stdout + missing.stderr)
+            (project / "oxlint.systomic.config.mjs").write_text(
+                'import recommended from "systomic/configs/recommended.json" with { type: "json" };\n'
+                'export default { jsPlugins: ["systomic"], rules: recommended.rules, '
+                'settings: { systomic: { alias: {"@/": "src/"}, packages: [], stylesheets: [] } } };\n')
+            missing = subprocess.run(command, cwd=project, capture_output=True, text=True, check=False, timeout=30)
+            self.assertNotEqual(missing.returncode, 0)
+            self.assertIn("Outtrue requires reviewed project settings", missing.stdout + missing.stderr)
+            (project / "oxlint.outtrue.config.mjs").write_text(
+                'import recommended from "outtrue/configs/recommended.json" with { type: "json" };\n'
+                'export default { ...recommended, settings: { "design-system": '
+                '{ primitives: "src/components/ui", alias: {"@/": "src/"} } } };\n')
+            result = subprocess.run(command, cwd=project, capture_output=True, text=True, check=False, timeout=30)
+            self.assertNotEqual(result.returncode, 0)
+            codes = {row["code"] for row in json.loads(result.stdout)["diagnostics"]}
+            self.assertIn("eslint(no-debugger)", codes)
+            self.assertIn("systomic(focus-visible)", codes)
+            self.assertIn("systomic(no-hardcoded-values)", codes)
+            self.assertIn("design-system(no-raw-values)", codes)
+            self.assertFalse(any(code.startswith("shadcn(") for code in codes))
 
     def test_cloudflare_setup_uses_published_preset_without_vendoring(self):
         setup = self.setups["cloudflare"]
@@ -109,7 +157,7 @@ class StackforgeActivationTest(unittest.TestCase):
         self.assertNotIn("effect", self.setups["typescript"].get("recommendation", {}).get("dependencies", []))
 
     def test_independent_companions_do_not_pin_oxlint(self):
-        for name in ("landmines", "shadcn", "stylex"):
+        for name in ("landmines", "stylex"):
             with self.subTest(setup=name):
                 self.assertIs(self.setups[name]["package_json"]["devDependencies"]["oxlint"], True)
 

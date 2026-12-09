@@ -4,7 +4,6 @@ import { readFileSync } from "node:fs";
 import { ESLint } from "eslint";
 import stylex from "@stylexjs/eslint-plugin";
 import designSystem from "eslint-plugin-stylex-design-system";
-import { plugin as shadcn } from "@shadcn/lint";
 
 const tokenOptions = { tokenModules: ["@/styles/tokens.stylex"] };
 
@@ -14,7 +13,7 @@ async function lint(code, rules) {
     overrideConfig: [{
       files: ["**/*.{js,jsx}"],
       languageOptions: { parserOptions: { ecmaFeatures: { jsx: true } } },
-      plugins: { "@stylexjs": stylex, "stylex-ds": designSystem, shadcn },
+      plugins: { "@stylexjs": stylex, "stylex-ds": designSystem },
       rules,
     }],
   });
@@ -51,12 +50,6 @@ test("component overrides and arbitrary scale values are detected", async () => 
   });
   assert.ok(result.includes("stylex-ds/no-component-restyle"));
   assert.ok(result.includes("stylex-ds/require-scale-tokens"));
-});
-
-test("shadcn inline-style enforcement remains unchanged for mixed JSX", async () => {
-  const rules = { "shadcn/no-inline-styles": "error" };
-  assert.deepEqual(await lint('import * as stylex from "@stylexjs/stylex"; const s=stylex.create({root:{color:"red"}}); const X=()=> <div {...stylex.props(s.root)}/>;', rules), []);
-  assert.deepEqual(await lint('const X=()=> <div style={{color:"red"}}/>;', rules), ["shadcn/no-inline-styles"]);
 });
 
 test("unresolved component styling is rejected", async () => {

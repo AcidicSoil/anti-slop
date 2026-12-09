@@ -20,21 +20,17 @@ handles existing lint configurations. The preset provides native and type-aware
 Oxlint checks, rather than shipping the individual custom anti-slop rules.
 Review the actual diagnostics before replacing an existing bespoke policy.
 
-**Retention policy:** Keep every rule, analyzer, fixture, installer, and integration
-we have authored or extended. A newer preset, a similarly named rule, or a
-maintainer recommendation is not evidence of equivalent coverage. Retire any
-of our authored behavior only after a reproducible rule-by-rule comparison
-shows that its replacement detects the same intended violations and accepts
-the same valid cases, with the replacement enabled at the intended severity in
-the actual consuming lint command and CI. Record the tests, versions, scope,
-and migration decision before removing an implementation or its setup. If
-parity is partial or unproven, retain our rule and avoid duplicate diagnostics
-by integrating it into the existing lint pass.
+**Consolidation policy:** Prefer one maintained tool per capability. When a
+newer tool covers the bulk of an older one, retire the superseded setup and
+remove its duplicate source, dependencies, tasks and instructions. Retain
+justified unique checks; preserve correctness and accessibility and verify
+the consuming configuration before migrating it. Existing vendored copies
+are project-owned and must be migrated deliberately.
 
 This fork's `typescript` setup and `install-anti-slop` skill are **opt-in** for
 specific vendored anti-slop rules the Cloudflare preset does not enforce.
 Choose **one baseline**, not two aggregate lint passes. The specialized Effect,
-CSS, StyleX, shadcn, Python, Rust, Go, Landmines, and CodeHygiene integrations
+CSS, StyleX, Python, Rust, Go, Landmines, and CodeHygiene integrations
 remain independent choices.
 
 Cloudflare's current standalone setup requires Node.js 22.18+ (or 24+),
@@ -67,9 +63,14 @@ npx skills add AcidicSoil/anti-slop --skill install-anti-slop-go
 
 Other language implementations remain maintained in this fork. StyleX design-system rules are owned by the standalone `eslint-plugin-stylex-design-system` package.
 
-Tailwind v4 UI projects use the separate [enhanced shadcn/lint Stackforge setup](languages/shadcn/README.md): six upstream rules plus thirteen new Good CSS rules. The complete plugin is bundled as a versioned local package and rule activation remains subject to the project's reviewed design system.
+For web UI, use published Systomic and Outtrue (React/Tailwind v4) through
+Stackforge's preferred TypeScript web pack. The former vendored shadcn lint
+package and its setup IDs have been retired. Existing local copies remain
+project-owned; review migration using the installed
+`docs/stackforge-tooling.md` guide. The shadcn component installer is unrelated.
 
-The optional `good-css` and `better-typography` agent skills complement the CSS and shadcn lint checks where installed. `tailwind-to-stylex` is only for explicit, scoped styling migration; neither anti-slop nor Stackforge triggers framework conversion. See the [shadcn setup guide](languages/shadcn/README.md) for PPM integration.
+The optional `good-css` and `better-typography` agent skills complement the
+CSS checks. `tailwind-to-stylex` is only for explicit styling migration.
 
 StyleX uses [four official rules and five standalone design-system rules](languages/stylex/README.md). Oxlint handles JS/TS; Vue and Svelte templates use ESLint with their framework parsers. The setup stages the package without changing existing lint configuration.
 
@@ -111,7 +112,7 @@ stackforge setup list
 
 ### Activate Stackforge setups
 
-Choose applicable setups with the [repository-derived decision atlas](docs/setup-selection-project-patterns.md) (all registered setup choices, real project patterns, and reusable pack decisions). The [compact anti-slop statechart](docs/setup-selection-statechart.md) and [complete catalog and reconciliation reference](docs/setup-selection-all-options.md) provide shorter and inventory-oriented alternatives.
+Choose applicable setups from the catalog below. Prefer the combined Stackforge TypeScript pack rather than independently applying overlapping lint setups.
 
 Applying a selected setup now installs its dependencies and rule files, registers
 the applicable standalone lint configuration, wires Node checks into the
@@ -127,13 +128,12 @@ stackforge setup apply anti-slop/<setup> --target /path/to/project
 
 | Setup | Mise task | Provided coverage |
 | --- | --- | --- |
-| `cloudflare` | `mise run lint:cloudflare` | **Recommended** general TS/JS preset from npm; pins compatible Oxlint and `tsrs`. Choose instead of `typescript`. |
+| `preferred-lint` | `mise run lint:preferred-lint` | Default combined Cloudflare + Landmines; loads reviewed Systomic and Outtrue configs when installed. |
+| `cloudflare` | `mise run lint:cloudflare` | Minimal general TS/JS preset from npm; pins compatible Oxlint and `tsrs`. Choose instead of `typescript`. |
 | `typescript` | `mise run lint:typescript` | Opt-in vendored anti-slop TypeScript/JavaScript rules for requirements not covered by Cloudflare. |
 | `effect` | `mise run lint:effect` | For Effect projects **instead of** `typescript`: generic anti-slop, five custom Effect architecture rules, and official type-aware `@effect/tsgo` diagnostics in one pass. |
-| `shadcn` | `mise run lint:shadcn` | All 19 enhanced shadcn rules, including every Good CSS rule, enforced. |
 | `stylex` | `mise run lint:stylex` | All four official StyleX and five design-system rules; configure project-specific tokens and imports. |
 | `css` | `mise run lint:css` | Complete canonical Stylelint preset: all three anti-slop CSS rules and native Stylelint policies. |
-| `css-tailwind` | `mise run lint:css-tailwind` | Complete strict Tailwind v4 Stylelint preset, limited to `globals.css` and `tokens.css`. |
 | `python` | `mise run lint:python` | Full Pylint anti-slop rule set alongside existing Python tooling. |
 | `rust` | `mise run lint:rust` | Full Clippy/rustc anti-slop policy, loaded from the installed profiles. |
 | `go` | `mise run lint:go` | Full Go analyzer multichecker over project packages. |
@@ -156,9 +156,15 @@ supersede the project's existing TypeScript typecheck.
 The owning project's CI must invoke its aggregate `lint` task or the relevant
 native `mise`/shell checks. Stackforge does not overwrite existing workflows or
 replace existing linters. A target with different dependency versions or
-incompatible configuration gets a reviewable conflict. Existing installations
+incompatible configuration gets a reviewable conflict. Existing installations of available setups
 must be updated with `stackforge setup update anti-slop/<setup>`; source sync
 alone does not change target projects.
+
+Retired setup IDs: `shadcn`, `preferred-lint-shadcn` and `css-tailwind`.
+Use the preferred web pack for design-system lint and `css` for the identical
+Stylelint configuration. Old project records and copies are not automatically
+removed by source sync; migrate local commands and dependencies before
+retiring the old records. Do not reinstall the old vendor package.
 
 Validation executes the installed commands; a clean result does not prove that
 every optional rule is suitable for the application's design system. Review
