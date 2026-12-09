@@ -12,7 +12,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = ROOT / "stackforge.setups.toml"
 
-NODE_SETUPS = {"cloudflare", "typescript", "effect", "stylex", "css", "landmines", "preferred-lint"}
+NODE_SETUPS = {"cloudflare", "typescript", "effect", "stylex", "landmines", "preferred-lint"}
 NATIVE_SETUPS = {"python", "rust", "go"}
 
 
@@ -68,10 +68,11 @@ class StackforgeActivationTest(unittest.TestCase):
                     self.assertEqual(invocation, " ".join(setup["activation"]["verify"][0][:2]))
 
     def test_superseded_setups_and_assets_are_removed(self):
-        for name in ("shadcn", "preferred-lint-shadcn", "css-tailwind"):
+        for name in ("shadcn", "preferred-lint-shadcn", "css-tailwind", "css"):
             self.assertNotIn(name, self.setups)
         for path in ("integrations/shadcn-lint", "languages/shadcn",
-                     "integrations/mise-tasks/css-tailwind"):
+                     "integrations/mise-tasks/css-tailwind", "integrations/mise-tasks/css",
+                     "languages/css", "skills/install-anti-slop-css"):
             self.assertFalse((ROOT / path).exists(), path)
         config = (ROOT / "integrations/oxlint.preferred.config.ts").read_text()
         self.assertNotIn("@shadcn/lint", config)

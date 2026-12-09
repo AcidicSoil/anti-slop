@@ -103,27 +103,6 @@ verify = [["node-package-manager", "run", "lint:stylex"]]
 "oxlint.stylex.config.ts" = "languages/stylex/oxlint.config.example.ts"
 "tools/eslint/stylex-design-system" = "integrations/stylex-design-system/package"
 
-[setups.css]
-description = "Complete CSS lint suite; installs the authoritative Stylelint configuration and every anti-slop CSS rule."
-
-[setups.css.package_json.devDependencies]
-"stylelint" = "17.16.0"
-"stylelint-config-standard" = "40.0.0"
-
-[setups.css.package_json.scripts]
-"lint:css-anti-slop" = "stylelint --config stylelint.anti-slop.config.mjs \"**/*.css\" --allow-empty-input"
-
-[setups.css.activation.scripts]
-lint = ["lint:css-anti-slop"]
-
-[setups.css.activation]
-verify = [["node-package-manager", "run", "lint:css-anti-slop"]]
-
-[setups.css.files]
-".mise/tasks/lint/css.toml" = "integrations/mise-tasks/css/lint.toml"
-"stylelint.anti-slop.config.mjs" = "languages/css/stylelint.config.mjs"
-"tools/stylelint/anti-slop-css" = "skills/install-anti-slop-css/assets/anti-slop-css"
-
 [setups.python]
 description = "Python anti-slop Pylint checks; runs through a pinned uvx environment."
 

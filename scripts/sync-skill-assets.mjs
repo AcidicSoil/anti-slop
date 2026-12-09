@@ -54,17 +54,6 @@ syncDirectory(
   join(root, "skills/install-anti-slop/assets/anti-slop"),
   (path) => !path.endsWith(".test.ts") && !path.endsWith(".test.mjs"),
 );
-syncDirectory(
-  join(root, "languages/css"),
-  join(root, "skills/install-anti-slop-css/assets/anti-slop-css"),
-  (path) => extname(path) === ".mjs" && !path.endsWith(".test.mjs") && !path.endsWith("/stylelint.config.mjs"),
-);
-
-syncFile(
-  join(root, "languages/css/stylelint.config.mjs"),
-  join(root, "skills/install-anti-slop-css/references/stylelint.config.mjs"),
-);
-
 syncFile(
   join(root, "languages/stylex/oxlint.config.example.ts"),
   join(root, "skills/install-anti-slop-stylex/references/oxlint.config.example.ts"),

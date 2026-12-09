@@ -30,7 +30,7 @@ are project-owned and must be migrated deliberately.
 This fork's `typescript` setup and `install-anti-slop` skill are **opt-in** for
 specific vendored anti-slop rules the Cloudflare preset does not enforce.
 Choose **one baseline**, not two aggregate lint passes. The specialized Effect,
-CSS, StyleX, Python, Rust, Go, Landmines, and CodeHygiene integrations
+StyleX, Python, Rust, Go, Landmines, and CodeHygiene integrations
 remain independent choices.
 
 Cloudflare's current standalone setup requires Node.js 22.18+ (or 24+),
@@ -44,7 +44,7 @@ Oxlint plugin setup.
 | Language | Implementation | Skill |
 | --- | --- | --- |
 | TypeScript / JavaScript | Cloudflare preset by default; vendored Oxlint plugin for additional rules | [Cloudflare migration skill](https://github.com/cloudflare/oxlint-config/blob/main/skills/migrate-oxlint-config/SKILL.md) / `install-anti-slop` (opt-in) |
-| CSS | Stylelint plugin | `install-anti-slop-css` |
+| CSS | Published Systomic + native Stylelint | Stackforge `stylelint` setup |
 | StyleX | Official StyleX rules and the standalone design-system plugin | `install-anti-slop-stylex` |
 | Python | Pylint / Astroid checker | `install-anti-slop-python` |
 | Rust | Clippy and rustc lint profiles | `install-anti-slop-rust` |
@@ -54,7 +54,6 @@ Install only the specialized anti-slop language rules you need:
 
 ```bash
 npx skills add AcidicSoil/anti-slop --skill install-anti-slop
-npx skills add AcidicSoil/anti-slop --skill install-anti-slop-css
 npx skills add AcidicSoil/anti-slop --skill install-anti-slop-stylex
 npx skills add AcidicSoil/anti-slop --skill install-anti-slop-python
 npx skills add AcidicSoil/anti-slop --skill install-anti-slop-rust
@@ -74,7 +73,7 @@ CSS checks. `tailwind-to-stylex` is only for explicit styling migration.
 
 StyleX uses [four official rules and five standalone design-system rules](languages/stylex/README.md). Oxlint handles JS/TS; Vue and Svelte templates use ESLint with their framework parsers. The setup stages the package without changing existing lint configuration.
 
-CSS uses [three Stylelint architecture rules](languages/css/README.md): stylesheet size, scoped ownership, and cross-feature dependencies. The CSS install skill also prescribes a verified migration of existing oversized or global stylesheets; it does not blindly auto-split CSS.
+CSS uses the published Systomic Stylelint preset with native recommended correctness rules via `stackforge/stylelint`. The retired custom CSS analyzer no longer enforces stylesheet size, directory ownership or cross-feature imports; use reviewed source-size, dependency boundaries and architecture checks where needed.
 
 ## Landmines companion rules
 
@@ -133,7 +132,6 @@ stackforge setup apply anti-slop/<setup> --target /path/to/project
 | `typescript` | `mise run lint:typescript` | Opt-in vendored anti-slop TypeScript/JavaScript rules for requirements not covered by Cloudflare. |
 | `effect` | `mise run lint:effect` | For Effect projects **instead of** `typescript`: generic anti-slop, five custom Effect architecture rules, and official type-aware `@effect/tsgo` diagnostics in one pass. |
 | `stylex` | `mise run lint:stylex` | All four official StyleX and five design-system rules; configure project-specific tokens and imports. |
-| `css` | `mise run lint:css` | Complete canonical Stylelint preset: all three anti-slop CSS rules and native Stylelint policies. |
 | `python` | `mise run lint:python` | Full Pylint anti-slop rule set alongside existing Python tooling. |
 | `rust` | `mise run lint:rust` | Full Clippy/rustc anti-slop policy, loaded from the installed profiles. |
 | `go` | `mise run lint:go` | Full Go analyzer multichecker over project packages. |
@@ -160,9 +158,8 @@ incompatible configuration gets a reviewable conflict. Existing installations of
 must be updated with `stackforge setup update anti-slop/<setup>`; source sync
 alone does not change target projects.
 
-Retired setup IDs: `shadcn`, `preferred-lint-shadcn` and `css-tailwind`.
-Use the preferred web pack for design-system lint and `css` for the identical
-Stylelint configuration. Old project records and copies are not automatically
+Retired setup IDs: `shadcn`, `preferred-lint-shadcn`, `css-tailwind` and `css`.
+Use the preferred web pack for design-system lint and its `stackforge/stylelint` setup for native CSS lint. Old project records and copies are not automatically
 removed by source sync; migrate local commands and dependencies before
 retiring the old records. Do not reinstall the old vendor package.
 
