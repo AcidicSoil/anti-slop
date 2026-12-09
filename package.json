@@ -16,7 +16,7 @@
     "typecheck": "tsc --noEmit",
     "sync:skill-assets": "node scripts/sync-skill-assets.mjs",
     "check:skill-assets": "node scripts/sync-skill-assets.mjs --check",
-    "test:stylex": "node --test languages/stylex/tests/*.test.mjs",
+    "test:stylex": "node --test languages/stylex/test/*.test.mjs",
     "test:landmines": "node --test scripts/test_landmines_integration.mjs && python3 scripts/test_landmines_setup.py",
     "test:setups": "python3 scripts/test_stackforge_activation.py"
   },
