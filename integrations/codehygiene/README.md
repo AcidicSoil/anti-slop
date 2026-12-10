@@ -2,7 +2,7 @@
 
 [CodeHygiene](https://github.com/brianbell-x/codehygiene) adds an experimental, local structural-readability check alongside anti-slop's deterministic linters. It covers TypeScript, JavaScript, Python, Rust, Go, and other supported languages. It does not replace formatters, typechecks, security checks, or tests.
 
-This Stackforge setup installs the launcher and verifies the pinned CLI responds to `--help`. It does not enable `--check`, CI, hooks or project lint scripts, because advisory reviews require an explicit set of changed files. The runner invokes an exact upstream Git revision with `uvx` (requires [uv](https://docs.astral.sh/uv/)); the first run downloads and caches the upstream Python package and NumPy.
+This Stackforge setup installs the launcher and verifies the pinned CLI responds to `--help`. It does not enable `--check`, CI, hooks or project lint scripts, because advisory reviews require an explicit set of changed files. The runner invokes an exact upstream Git revision with `uvx` (requires [uv](https://docs.astral.sh/uv/)); the first run downloads and caches the upstream Python package and NumPy. Version 0.8.0 requires Python 3.10+ and uses a 10.08 KiB core model, with optional behavioral and custom weight packs.
 
 ## Install through Stackforge
 
@@ -25,9 +25,14 @@ mise run review:codehygiene src/changed.ts
 # Use structured output for a code review.
 bash tools/anti-slop/codehygiene/run.sh src/changed.ts --json
 
+# Optionally include behavioral checks without changing advisory mode.
+bash tools/anti-slop/codehygiene/run.sh src/changed.ts --pack behavioral
+
 # Explicitly opt in to blocking on diagnostics (default threshold: 0.55).
 bash tools/anti-slop/codehygiene/run.sh src/changed.ts --check
 ```
+
+The behavioral pack adds checks for tangled variables, cursor edits inside loops, and mixed-phase functions. It is not enabled by default. Custom packs can be supplied with `--weights path/to/team.wsp`. Version 0.8.0 also improves false-positive handling and skips unsupported non-code files. See the [upstream changelog](https://github.com/brianbell-x/codehygiene/blob/c14c3cd9b120af89f417ba24e91aae960806cedc/CHANGELOG.md).
 
 Pass multiple changed files as separate paths. For existing files, inspect only diagnostics on lines changed by your work. Avoid running against `.` or entire legacy directories. Run syntax, type, and targeted behavior tests first; use CodeHygiene to review readability, not as a substitute.
 

@@ -14,7 +14,7 @@ class LandminesSetupTest(unittest.TestCase):
         manifest = tomllib.loads((ROOT / "stackforge.setups.toml").read_text())
         setup = manifest["setups"]["preferred-lint"]
         self.assertNotIn("landmines", manifest["setups"])
-        self.assertEqual(setup["package_json"]["devDependencies"]["@interfere/landmines"], "0.3.0")
+        self.assertEqual(setup["package_json"]["devDependencies"]["@interfere/landmines"], "0.4.0")
         self.assertEqual(setup["files"]["tools/oxlint/landmines-recommended.json"], CONFIG_PATH)
         self.assertEqual(setup["activation"]["scripts"]["lint"], ["lint:js"])
         self.assertEqual(setup["activation"]["verify"], [["node-package-manager", "run", "lint:js"]])

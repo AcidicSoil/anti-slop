@@ -21,7 +21,7 @@ Requires Node.js 22.18+ and Oxlint 1.81+.
 1. Install the upstream package as an exact development dependency at a reviewed version. Keep the project's existing compatible Oxlint version. For pnpm:
 
    ```sh
-   pnpm add -D -E @interfere/landmines@0.3.0
+   pnpm add -D -E @interfere/landmines@0.4.0
    ```
 
 2. Copy [recommended.json](recommended.json) into the target repository, for example at `tools/oxlint/landmines-recommended.json`.
@@ -45,10 +45,10 @@ Requires Node.js 22.18+ and Oxlint 1.81+.
 - `landmines/no-cold-start-in-test` and `landmines/no-cold-import-in-test` remain opt-in: CLI and installer integration tests intentionally exercise process startup and freshly installed modules.
 - Other upstream restriction, pedantic and style rules require project-specific review; existing task, file-layout and formatting policies take precedence.
 
-Version 0.3.0 additionally detects shared abort signals, Playwright fixed waits and network-idle waits, clock-deadline polling loops, and additional imported-object mutations.
+Version 0.4.0 additionally detects Playwright timeout overrides, returned sleep promises, imported polling helpers, and effective MSW options after object spreads. It also improves test-owner resolution for CommonJS and TypeScript imports. The curated rule set is unchanged.
 
 ## Migrating from 0.1.x
 
 Upgrade the dependency and preset together. Version 0.2.0 removes the four category-specific plugin entrypoints; register the single `@interfere/landmines` plugin named `landmines` and rename existing rule keys to `landmines/<rule>`, preserving project-specific options.
 
-The upstream [all preset](https://github.com/interfere-inc/landmines/blob/26d56ac130fb7c575ee86dfa9616888a6621f832/packages/landmines/configs/all.json) enables all 34 rules. Do not extend it alongside this curated preset without reviewing redundant enforcement. The local configuration belongs to anti-slop; the plugin implementation and releases belong to Interfere.
+The upstream [all preset](https://github.com/interfere-inc/landmines/blob/abe23a5898f9823eebf57d63a323a5af8883e69b/packages/landmines/configs/all.json) enables all 34 rules. Do not extend it alongside this curated preset without reviewing redundant enforcement. The local configuration belongs to anti-slop; the plugin implementation and releases belong to Interfere.

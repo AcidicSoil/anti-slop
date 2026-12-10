@@ -75,11 +75,11 @@ CSS uses the published Systomic Stylelint preset with native recommended correct
 
 [Landmines](https://github.com/interfere-inc/landmines) adds checks for test doubles, fixed sleeps, retries, polling without signals, unhandled MSW requests, test placement and naming, and package exports. Anti-slop uses its published Oxlint plugin rather than duplicating the implementation.
 
-Nineteen compatible Landmines 0.3.0 rules are included in `preferred-lint`. See the [integration guide](integrations/landmines/README.md) for existing-project configuration. The specialized local module-mocking rule remains available for installations without Landmines.
+Nineteen compatible Landmines 0.4.0 rules are included in `preferred-lint`. See the [integration guide](integrations/landmines/README.md) for existing-project configuration. The specialized local module-mocking rule remains available for installations without Landmines.
 
 ## CodeHygiene companion
 
-[CodeHygiene](https://github.com/brianbell-x/codehygiene) adds an experimental, local structural-readability check for touched files across TypeScript, JavaScript, Python, Rust, Go, and other languages. The separate `anti-slop/codehygiene` Stackforge setup stages a pinned `uvx` launcher and usage guide without installing any project packages or enabling any automatic checks. See the [CodeHygiene integration guide](integrations/codehygiene/README.md).
+[CodeHygiene](https://github.com/brianbell-x/codehygiene) adds an experimental, local structural-readability check for touched files across TypeScript, JavaScript, Python, Rust, Go, and other languages. The separate `anti-slop/codehygiene` Stackforge setup stages a pinned 0.8.0 `uvx` launcher and usage guide without installing any project packages or enabling any automatic checks. See the [CodeHygiene integration guide](integrations/codehygiene/README.md).
 
 ## Opt in to vendored TypeScript/JavaScript rules
 

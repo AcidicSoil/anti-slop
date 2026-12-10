@@ -92,3 +92,13 @@ test("the bundled Landmines rules allow a fresh signal per test", () => {
   const result = lintFixture('test("loads", () => { const signal = AbortSignal.timeout(1000); expect(signal.aborted).toBe(false); });');
   assert.equal(result.status, 0, result.output);
 });
+
+test("the bundled Landmines rules reject Playwright timeout overrides", () => {
+  const result = lintFixture([
+    'import { test } from "@playwright/test";',
+    'test("loads", () => { test.setTimeout(60_000); });',
+  ].join("\n"));
+
+  assert.equal(result.status, 1, result.output);
+  assert.match(result.output, /landmines\(no-flake-masking\)/);
+});

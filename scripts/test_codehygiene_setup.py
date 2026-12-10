@@ -17,12 +17,15 @@ class CodeHygieneSetupTest(unittest.TestCase):
         self.assertEqual(
             setup["files"],
             {
+                ".mise/tasks/review/codehygiene.toml": "integrations/mise-tasks/review/codehygiene.toml",
                 "tools/anti-slop/codehygiene/run.sh": LAUNCHER,
                 "tools/anti-slop/codehygiene/README.md": "integrations/codehygiene/README.md",
             },
         )
         self.assertNotIn("package_json", setup)
         self.assertNotIn("pyproject", setup)
+        self.assertNotIn("scripts", setup["activation"])
+        self.assertEqual(setup["activation"]["verify"], [["bash", "tools/anti-slop/codehygiene/run.sh", "--help"]])
 
     def test_launcher_is_valid_shell(self):
         subprocess.run(["bash", "-n", str(ROOT / LAUNCHER)], check=True)

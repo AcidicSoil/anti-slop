@@ -17,13 +17,13 @@
     "check:skill-assets": "node scripts/sync-skill-assets.mjs --check",
     "test:stylex": "node --test languages/stylex/test/*.test.mjs",
     "test:landmines": "node --test scripts/test_landmines_integration.mjs && python3 scripts/test_landmines_setup.py",
-    "test:setups": "python3 scripts/test_stackforge_activation.py"
+    "test:setups": "python3 scripts/test_stackforge_activation.py && python3 scripts/test_codehygiene_setup.py"
   },
   "dependencies": {
     "@oxlint/plugins": "1.90.0"
   },
   "devDependencies": {
-    "@interfere/landmines": "0.3.0",
+    "@interfere/landmines": "0.4.0",
     "@stylexjs/eslint-plugin": "0.19.1",
     "@types/node": "26.6.6",
     "eslint": "10.14.0",

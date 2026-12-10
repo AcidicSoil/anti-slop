@@ -1,4 +1,4 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-exec uvx --from 'git+https://github.com/brianbell-x/codehygiene@2ec03172f47f14655c1490540c2f593b77095807' codehygiene --no-update-check "$@"
+exec uvx --from 'git+https://github.com/brianbell-x/codehygiene@c14c3cd9b120af89f417ba24e91aae960806cedc' codehygiene --no-update-check "$@"
