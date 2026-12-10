@@ -123,31 +123,3 @@ verify = [["bash", "tools/anti-slop/codehygiene/run.sh", "--help"]]
 ".mise/tasks/review/codehygiene.toml" = "integrations/mise-tasks/review/codehygiene.toml"
 "tools/anti-slop/codehygiene/run.sh" = "integrations/codehygiene/run.sh"
 "tools/anti-slop/codehygiene/README.md" = "integrations/codehygiene/README.md"
-
-[setups.preferred-lint]
-description = "Single Cloudflare and Landmines Oxlint pass; includes application import boundaries."
-
-[setups.preferred-lint.recommendation]
-files = ["package.json"]
-exclude_dependencies = ["effect"]
-
-[setups.preferred-lint.package_json.devDependencies]
-"@cloudflare/oxlint-config" = "0.2.0"
-"oxlint" = "1.94.0"
-"tsrs" = "7.1.0-beta.tsrs4"
-"@interfere/landmines" = "0.4.0"
-
-[setups.preferred-lint.package_json.scripts]
-"lint:js" = "oxlint --config oxlint.config.ts ."
-
-[setups.preferred-lint.activation.scripts]
-lint = ["lint:js"]
-
-[setups.preferred-lint.activation]
-verify = [["node-package-manager", "run", "lint:js"]]
-
-[setups.preferred-lint.files]
-"oxlint.config.ts" = "integrations/oxlint.preferred.config.ts"
-"tools/oxlint/preferred-base.ts" = "integrations/oxlint.preferred-base.ts"
-"tools/oxlint/landmines-recommended.json" = "integrations/landmines/recommended.json"
-".mise/tasks/lint/preferred-lint.toml" = "integrations/mise-tasks/preferred-lint/lint.toml"

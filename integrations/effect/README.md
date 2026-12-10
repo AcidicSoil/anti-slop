@@ -6,7 +6,7 @@ For TypeScript repositories that **directly depend on Effect**, `anti-slop/effec
 
 Choose **one** JavaScript/TypeScript setup:
 
-- `anti-slop/preferred-lint`: Cloudflare + Landmines for non-Effect projects.
+- `stackforge/preferred-lint`: Cloudflare + Landmines for non-Effect projects.
 - `anti-slop/typescript`: opt-in unique local checks only.
 - `anti-slop/effect`: remaining unique generic rules **plus** the custom Effect rules **plus** official type-aware Effect diagnostics, using one command.
 

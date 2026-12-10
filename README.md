@@ -16,7 +16,7 @@ Anti-slop is first and foremost the ruleset I use with my work, projects, and te
 For general TypeScript and JavaScript projects, use the published
 [`@cloudflare/oxlint-config`](https://github.com/cloudflare/oxlint-config). Its
 [official migration skill](https://github.com/cloudflare/oxlint-config/blob/main/skills/migrate-oxlint-config/SKILL.md)
-handles existing lint configurations. The preferred-lint setup combines Cloudflare’s published native, type-aware and inherited quality rules with Landmines in one Oxlint invocation.
+handles existing lint configurations. The Stackforge preferred-lint setup combines Cloudflare’s published native, type-aware and inherited quality rules with Landmines in one Oxlint invocation.
 Review the actual diagnostics before replacing an existing bespoke policy.
 
 **Consolidation policy:** Prefer one maintained tool per capability. When a
@@ -29,9 +29,9 @@ are project-owned and must be migrated deliberately.
 This fork's `typescript` setup and `install-anti-slop` skill are **opt-in** for
 specific vendored anti-slop rules the Cloudflare preset does not enforce.
 Choose **one baseline**, not two aggregate lint passes. The adaptive preferred pack selects `effect` for a direct Effect dependency (including an owning workspace), otherwise `preferred-lint`. The producer recommendation rules enforce this choice. The specialized Effect,
-StyleX, Python, Rust, Go, and CodeHygiene integrations remain independent choices. Landmines is included in preferred-lint.
+StyleX, Python, Rust, Go, and CodeHygiene integrations remain independent choices. Landmines is included in Stackforge preferred-lint.
 
-The preferred-lint setup requires Node.js 22.18+ (or 24+),
+The Stackforge preferred-lint setup requires Node.js 22.18+ (or 24+),
 Oxlint 1.94+, and the `tsrs` type-aware backend. Keep an existing compiler/type
 check and migrate dependency versions deliberately. Use `preferred-lint` for the published baseline; the standalone Cloudflare and Landmines setup IDs are retired.
 
@@ -123,7 +123,6 @@ stackforge setup apply anti-slop/<setup> --target /path/to/project
 
 | Setup | Mise task | Provided coverage |
 | --- | --- | --- |
-| `preferred-lint` | `mise run lint:preferred-lint` | Default combined Cloudflare + Landmines; loads reviewed Systomic and Outtrue configs when installed. |
 | `typescript` | `mise run lint:typescript` | Opt-in vendored anti-slop TypeScript/JavaScript rules for requirements not covered by Cloudflare. |
 | `effect` | `mise run lint:effect` | For Effect projects **instead of** `preferred-lint` or `typescript`: generic anti-slop, five custom Effect architecture rules, and official type-aware `@effect/tsgo` diagnostics in one pass. |
 | `stylex` | `mise run lint:stylex` | All four official StyleX and five design-system rules; configure project-specific tokens and imports. |
@@ -231,7 +230,7 @@ Oxlint type-aware linting requires TypeScript 7.0 or newer. Keep `oxlint-tsgolin
 
 ### Optional Effect rules
 
-The [`anti-slop/effect` Stackforge setup](integrations/effect/README.md) activates both the five custom rules below **and** the official `@effect/tsgo` recommended preset in a single Oxlint pass. Choose it instead of `anti-slop/preferred-lint` or `anti-slop/typescript` for directly Effect-dependent projects, avoiding duplicate lint execution. The `typescript` setup stays framework-independent.
+The [`anti-slop/effect` Stackforge setup](integrations/effect/README.md) activates both the five custom rules below **and** the official `@effect/tsgo` recommended preset in a single Oxlint pass. Choose it instead of `stackforge/preferred-lint` or `anti-slop/typescript` for directly Effect-dependent projects, avoiding duplicate lint execution. The `typescript` setup stays framework-independent.
 
 Effect-specific rules live in a separate plugin so projects that do not use Effect do not inherit Effect architecture policy. Register the Effect entry point only in repositories that use Effect:
 

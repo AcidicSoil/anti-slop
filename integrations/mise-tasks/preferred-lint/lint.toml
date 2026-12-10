@@ -1,2 +1,0 @@
-["lint:preferred-lint"]
-run = "pnpm run lint:js"

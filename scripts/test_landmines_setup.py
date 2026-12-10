@@ -12,13 +12,8 @@ CONFIG_PATH = "integrations/landmines/recommended.json"
 class LandminesSetupTest(unittest.TestCase):
     def test_setup_activates_companion_without_overwriting_consumer_config(self):
         manifest = tomllib.loads((ROOT / "stackforge.setups.toml").read_text())
-        setup = manifest["setups"]["preferred-lint"]
         self.assertNotIn("landmines", manifest["setups"])
-        self.assertEqual(setup["package_json"]["devDependencies"]["@interfere/landmines"], "0.4.0")
-        self.assertEqual(setup["files"]["tools/oxlint/landmines-recommended.json"], CONFIG_PATH)
-        self.assertEqual(setup["activation"]["scripts"]["lint"], ["lint:js"])
-        self.assertEqual(setup["activation"]["verify"], [["node-package-manager", "run", "lint:js"]])
-        self.assertNotIn("@oxlint/plugins", setup["package_json"]["devDependencies"])
+        self.assertNotIn("preferred-lint", manifest["setups"])
 
         selected = json.loads((ROOT / CONFIG_PATH).read_text())
         self.assertEqual(selected["jsPlugins"], [

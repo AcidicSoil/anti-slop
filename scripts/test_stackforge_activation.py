@@ -12,7 +12,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = ROOT / "stackforge.setups.toml"
 
-NODE_SETUPS = {"typescript", "effect", "stylex", "preferred-lint"}
+NODE_SETUPS = {"typescript", "effect", "stylex"}
 NATIVE_SETUPS = {"python", "rust", "go"}
 
 
@@ -74,8 +74,6 @@ class StackforgeActivationTest(unittest.TestCase):
                      "integrations/mise-tasks/css-tailwind", "integrations/mise-tasks/css",
                      "languages/css", "skills/install-anti-slop-css"):
             self.assertFalse((ROOT / path).exists(), path)
-        config = (ROOT / "integrations/oxlint.preferred.config.ts").read_text()
-        self.assertNotIn("@shadcn/lint", config)
         self.assertNotIn("@shadcn/lint", json.loads((ROOT / "package.json").read_text())["devDependencies"])
 
     def test_upstream_quality_has_single_owner(self):
@@ -93,55 +91,8 @@ class StackforgeActivationTest(unittest.TestCase):
             for path in ("src/index.ts", "integrations/oxlint.config.ts"):
                 self.assertNotIn(f'"{name}"', (ROOT / path).read_text())
                 self.assertNotIn(f'"anti-slop/{name}"', (ROOT / path).read_text())
-        for name in ("cloudflare", "landmines"):
+        for name in ("cloudflare", "landmines", "preferred-lint"):
             self.assertNotIn(name, self.setups)
-        self.assertIn("@cloudflare/oxlint-config", self.setups["preferred-lint"]["package_json"]["devDependencies"])
-        self.assertIn("@interfere/landmines", self.setups["preferred-lint"]["package_json"]["devDependencies"])
-
-    def test_preferred_native_design_plugins_and_correctness(self):
-        fixture = os.environ.get("SYSTOMIC_TEST_PROJECT")
-        if not fixture:
-            self.skipTest("set SYSTOMIC_TEST_PROJECT to a project with the native lint dependencies")
-        with tempfile.TemporaryDirectory(prefix="preferred-lint-") as directory:
-            project = Path(directory)
-            (project / "node_modules").symlink_to(Path(fixture).resolve() / "node_modules")
-            (project / "tools/oxlint").mkdir(parents=True)
-            (project / "src").mkdir()
-            for target, source in self.setups["preferred-lint"]["files"].items():
-                if target.startswith(".mise/"):
-                    continue
-                shutil.copy2(ROOT / source, project / target)
-            (project / "package.json").write_text(json.dumps({
-                "name": "fixture", "private": True, "type": "module",
-                "devDependencies": {"systomic": "0.4.0", "outtrue": "0.7.0", "@shadcn/lint": "legacy"},
-            }))
-            (project / "src/component.tsx").write_text(
-                'export function Component() { debugger; Reflect.get({}, "name"); return <button className="p-[13px] focus:ring-2">Save</button>; }')
-            command = [str(project / "node_modules/.bin/oxlint"), "--config",
-                       "oxlint.config.ts", "-f", "json", "src"]
-            missing = subprocess.run(command, cwd=project, capture_output=True, text=True, check=False, timeout=30)
-            self.assertNotEqual(missing.returncode, 0)
-            self.assertIn("Systomic requires reviewed project settings", missing.stdout + missing.stderr)
-            (project / "oxlint.systomic.config.mjs").write_text(
-                'import recommended from "systomic/configs/recommended.json" with { type: "json" };\n'
-                'export default { jsPlugins: ["systomic"], rules: recommended.rules, '
-                'settings: { systomic: { alias: {"@/": "src/"}, packages: [], stylesheets: [] } } };\n')
-            missing = subprocess.run(command, cwd=project, capture_output=True, text=True, check=False, timeout=30)
-            self.assertNotEqual(missing.returncode, 0)
-            self.assertIn("Outtrue requires reviewed project settings", missing.stdout + missing.stderr)
-            (project / "oxlint.outtrue.config.mjs").write_text(
-                'import recommended from "outtrue/configs/recommended.json" with { type: "json" };\n'
-                'export default { ...recommended, settings: { "design-system": '
-                '{ primitives: "src/components/ui", alias: {"@/": "src/"} } } };\n')
-            result = subprocess.run(command, cwd=project, capture_output=True, text=True, check=False, timeout=30)
-            self.assertNotEqual(result.returncode, 0)
-            codes = {row["code"] for row in json.loads(result.stdout)["diagnostics"]}
-            self.assertIn("eslint(no-debugger)", codes)
-            self.assertIn("quality(no-reflect-get)", codes)
-            self.assertIn("systomic(focus-visible)", codes)
-            self.assertIn("systomic(no-hardcoded-values)", codes)
-            self.assertIn("design-system(no-raw-values)", codes)
-            self.assertFalse(any(code.startswith("shadcn(") for code in codes))
 
     def test_published_quality_rule_contracts(self):
         fixture = os.environ.get("SYSTOMIC_TEST_PROJECT")
@@ -167,15 +118,10 @@ class StackforgeActivationTest(unittest.TestCase):
         self.assertIn("oxc-parser", setup["package_json"]["devDependencies"])
         self.assertTrue((ROOT / "src/check-suppressions.mjs").exists())
 
-    def test_effect_and_standard_lint_are_mutually_exclusive(self):
-        effect = self.setups["effect"]["recommendation"]
-        standard = self.setups["preferred-lint"]["recommendation"]
-        self.assertEqual(effect["dependencies"], ["effect"])
-        self.assertEqual(standard["exclude_dependencies"], ["effect"])
-        self.assertEqual(standard["files"], ["package.json"])
-        self.assertEqual(effect.get("root_only", False), standard.get("root_only", False))
-        self.assertNotIn("@cloudflare/oxlint-config", self.setups["effect"]["package_json"]["devDependencies"])
-        self.assertNotIn("@effect/tsgo", self.setups["preferred-lint"]["package_json"]["devDependencies"])
+    def test_effect_is_the_specialized_baseline(self):
+        self.assertEqual(self.setups["effect"]["recommendation"]["dependencies"], ["effect"])
+        self.assertNotIn("recommendation", self.setups["typescript"])
+        self.assertNotIn("preferred-lint", self.setups)
 
     def test_stylex_does_not_pin_oxlint(self):
         self.assertIs(self.setups["stylex"]["package_json"]["devDependencies"]["oxlint"], True)

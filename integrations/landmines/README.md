@@ -6,7 +6,7 @@ The [recommended configuration](recommended.json) enables 19 rules: 16 upstream 
 
 ## Install through Stackforge
 
-Landmines is included in `anti-slop/preferred-lint`, together with Cloudflare. The standalone Landmines setup is retired. Preview the preferred pack for the target project rather than adding a second lint command.
+Landmines is included in `stackforge/preferred-lint`, together with Cloudflare. The standalone Landmines setup is retired. Preview the preferred pack for the target project rather than adding a second lint command.
 
 ```sh
 stackforge setup update --pack preferred-typescript --target /path/to/project --dry-run
